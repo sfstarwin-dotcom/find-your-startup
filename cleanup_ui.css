@@ -1,0 +1,234 @@
+/* Remove Add Startup button/modal, Resume Fit Check modal, sidebar list header (Export CSV · Reset), drawer Verification Source, Edit Pin, drawer Project-to-Build card, and per-startup Current Hiring sections */
+#openSubmitBtn,
+#modalBackdrop,
+#applyBackdrop,
+#editBtn,
+.sidebar-list-header,
+.proj-mini-card,
+.live-roles-card,
+.drawer-source-removed,
+.hiring-clean-card {
+  display: none !important;
+}
+
+/* Direct Careers Page & HR Email Card (replaces Resume Fit Check Quick Apply) */
+.da-card {
+  margin: 14px 0 12px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  border: 1px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.da-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.da-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: #0f172a;
+}
+.da-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e40af;
+}
+.da-badge.hr {
+  background: #dcfce7;
+  color: #166534;
+}
+.da-btn-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+.da-btn-row.two-col {
+  grid-template-columns: 1fr 1fr;
+}
+.da-btn-career,
+.da-btn-email {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+.da-btn-career {
+  background: #0f172a;
+  color: #ffffff;
+  border: 1px solid #0f172a;
+}
+.da-btn-career:hover {
+  background: #1e293b;
+  color: #ffffff;
+}
+.da-btn-email {
+  background: #1d4ed8;
+  color: #ffffff;
+  border: 1px solid #1d4ed8;
+}
+.da-btn-email:hover {
+  background: #1e40af;
+  color: #ffffff;
+}
+.da-email-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+.da-email-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.da-email-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+}
+.da-email-lbl.hr {
+  color: #166534;
+}
+.da-email-addr {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0f172a;
+  word-break: break-all;
+  text-decoration: none;
+}
+.da-email-addr:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+.da-copy-btn {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 10.2px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.da-copy-btn:hover {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+.da-no-email {
+  margin: 0;
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.4;
+}
+.da-ceo-box {
+  padding-top: 8px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.da-ceo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+.da-ceo-lbl {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+.da-ceo-name {
+  font-weight: 700;
+  color: #0f172a;
+}
+.da-btn-ceo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 11.2px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.da-btn-ceo:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+.hh-btn-mailto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 11.2px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.hh-btn-mailto:hover {
+  background: #1e40af;
+  color: #fff;
+}
+.hh-btn-career {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #0f172a;
+  background: #0f172a;
+  color: #fff;
+  font-size: 11.2px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.hh-btn-career:hover {
+  background: #1e293b;
+  color: #fff;
+}

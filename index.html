@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<!--
+  Crafted by Heisenberg (real name: Starwin)
+  "Say my name." — Find Your Startup, South India Deep-Tech Map
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Find Your Startup — Verified South India Deep-Tech Map</title>
+  <meta name="description" content="Explore 229 verified deep-tech startups and 77 deep-tech companies across Tamil Nadu, Karnataka, Telangana, Kerala, and Andhra Pradesh — including Tier-2 & Tier-3 hubs — on an interactive satellite map." />
+  <meta property="og:title" content="Find Your Startup — Verified South India Deep-Tech Map" />
+  <meta property="og:description" content="Interactive satellite map of 229 deep-tech startups + 77 deep-tech companies across metros and Tier-2/3 cities (TN, KA, TS, KL, AP) with direct Careers Page links and verified HR emails." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="author" content="Heisenberg (Starwin)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="styles.css?v=20261228c" />
+  <link rel="stylesheet" href="feedback_ui.css?v=20261228g" />
+  <link rel="stylesheet" href="projects_v2.css?v=20261229a" />
+  <link rel="stylesheet" href="hiring_hub.css?v=20261229e" />
+  <link rel="stylesheet" href="entity_segments.css?v=20261229d" />
+  <link rel="stylesheet" href="cleanup_ui.css?v=20261229f" />
+</head>
+<body class="auth-locked">
+  <div id="app" class="app-shell" data-crafted-by="Heisenberg (Starwin)">
+    <!-- Fullscreen Esri Satellite Map ONLY (Zero API Key) -->
+    <div id="map" class="map-canvas" aria-label="Satellite map of South India deep-tech startups sized by funding stage"></div>
+
+    <!-- Top Floating Bar -->
+    <header class="topbar">
+      <div class="brand-cluster">
+        <button type="button" id="toggleSidebarBtn" class="icon-btn mobile-only" title="Toggle directory" aria-label="Toggle directory">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="bm-dot d1"></span>
+            <span class="bm-dot d2"></span>
+            <span class="bm-dot d3"></span>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Find Your Startup</span>
+            <span class="brand-sub"><span class="live-dot"></span><span id="liveCountLabel">229 startups · 77 companies · South India</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-shell">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        <input id="searchInput" type="search" placeholder="Search startup, VC/investor, angel, state, product, skill..." autocomplete="off" />
+        <kbd class="kbd-hint">Ctrl K</kbd>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="jobsBtn" class="action-pill jobs-pill" title="Unified Hiring Hub — live openings & verified hiring emails from official websites">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          <span class="pill-text">Hiring</span>
+        </button>
+        <button type="button" id="surpriseBtn" class="action-pill" title="Fly to a random deep-tech startup (Shortcut: R)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9L12 3z"/></svg>
+          <span class="pill-text">Discover</span>
+        </button>
+        <button type="button" id="projectsBtn" class="action-pill projects-pill" title="Deep-Tech Projects & Sector Guides for Students">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span class="pill-text">Projects</span>
+        </button>
+        <button type="button" id="insightsBtn" class="action-pill" title="View ecosystem insights & charts">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="pill-text">Insights</span>
+        </button>
+        <button type="button" id="alertsBtn" class="action-pill alerts-pill" title="Get new live deep-tech role alerts via email">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="pill-text">Alerts</span>
+        </button>
+        <button type="button" id="savedFilterBtn" class="action-pill saved-pill" title="Show your saved shortlist">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span id="savedCountText">0</span>
+        </button>
+        <button type="button" id="openSubmitBtn" class="btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add Startup</span>
+        </button>
+        <button type="button" id="userAccountChip" class="user-chip hidden" title="Account">
+          <span id="userChipAvatar" class="user-chip-avatar">U</span>
+          <span id="userChipName" class="pill-text">Account</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Navigation Panel -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section">
+        <div class="section-row">
+          <span class="section-label">Deep-Tech Segment</span>
+        </div>
+        <div id="entitySeg" class="entity-seg" role="tablist" aria-label="Filter by Startups or Companies">
+          <button type="button" class="entity-seg-btn active" data-entity="all">All <span class="es-cnt">306</span></button>
+          <button type="button" class="entity-seg-btn" data-entity="startup">Startups <span class="es-cnt">229</span></button>
+          <button type="button" class="entity-seg-btn" data-entity="company">Companies <span class="es-cnt">77</span></button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-row">
+          <span class="section-label">State</span>
+          <button type="button" id="clearFiltersBtn" class="text-link hidden">Reset</button>
+        </div>
+        <div id="statePills" class="pill-row state-pill-row"></div>
+      </div>
+
+      <div class="sidebar-section space-count-section">
+        <div id="spaceCountSummary" class="space-count-card" aria-live="polite"></div>
+        <div id="cityPills" class="hidden" hidden aria-hidden="true"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-row">
+          <span class="section-label">Deep-Tech Sector</span>
+        </div>
+        <div id="sectorPills" class="sector-grid"></div>
+      </div>
+
+      <div class="sidebar-section compact-stack">
+        <div class="compact-row">
+          <select id="stageFilter" class="mini-select" aria-label="Filter by funding stage">
+            <option value="all">All funding stages</option>
+            <option value="Public (Listed)">Public (Listed)</option>
+            <option value="Growth / Series F">Series F / $500M+</option>
+            <option value="Series C">Series C</option>
+            <option value="Series B">Series B</option>
+            <option value="Acquired">Acquired / Corp</option>
+            <option value="Series A">Series A</option>
+            <option value="Seed">Seed</option>
+            <option value="Bootstrapped">Bootstrapped</option>
+            <option value="Pre-Seed / Grant">Pre-Seed / Grant</option>
+          </select>
+          <select id="tierFilter" class="mini-select" aria-label="Filter by HW/FW fit tier">
+            <option value="all">All tiers</option>
+            <option value="Tier A">Tier A (HW/FW)</option>
+            <option value="Tier B">Tier B (Verify)</option>
+            <option value="Adjacent">Adjacent</option>
+            <option value="Software">Deep-Tech SW (AI/Quantum)</option>
+          </select>
+        </div>
+        <button type="button" id="hiringToggle" class="toggle-chip full-width">
+          <span class="chip-pulse"></span>Official Careers Portal / Email Live
+        </button>
+      </div>
+
+      <div class="sidebar-list-header">
+        <span id="resultCountLabel">226 deep-tech</span>
+        <div class="list-head-links">
+          <button type="button" id="exportCsvBtn" class="text-link" title="Download current view or shortlist as CSV">Export CSV</button>
+          <span class="dot-sep">·</span>
+          <button type="button" id="resetDataBtn" class="text-link">Reset</button>
+        </div>
+      </div>
+
+      <div id="startupList" class="startup-list" role="list"></div>
+    </aside>
+
+    <button type="button" id="collapseSidebarBtn" class="sidebar-collapse-btn" title="Toggle panel" aria-label="Toggle panel">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+
+    <!-- Bottom-Left Interactive Funding Stage Legend (Color + Size) -->
+    <div id="stageLegend" class="map-legend" aria-label="Funding stage color and size legend">
+      <span class="leg-title">Stage = Color &amp; Size</span>
+    </div>
+
+    <!-- Bottom-Right Zoom Controls -->
+    <div class="map-controls">
+      <button type="button" id="zoomInBtn" class="ctrl-btn" title="Zoom in" aria-label="Zoom in">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button type="button" id="zoomOutBtn" class="ctrl-btn" title="Zoom out" aria-label="Zoom out">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button type="button" id="recenterBtn" class="ctrl-btn" title="Show all South India" aria-label="Show all South India">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+      </button>
+    </div>
+
+    <!-- Pin-Pick Banner -->
+    <div id="pickBanner" class="pick-banner hidden">
+      <span>Click the exact location on the satellite map</span>
+      <button type="button" id="cancelPickBtn" class="btn-pick-cancel">Cancel</button>
+    </div>
+
+    <!-- Hover Tooltip -->
+    <div id="floatTooltip" class="float-tooltip hidden" role="tooltip"></div>
+
+    <!-- Right Slide-Over Detail Drawer -->
+    <section id="detailDrawer" class="detail-drawer hidden" aria-label="Startup details">
+      <div class="drawer-head">
+        <div id="drawerBadgeRow" class="drawer-badges"></div>
+        <div class="drawer-head-actions">
+          <button type="button" id="drawerSaveBtn" class="icon-btn" title="Save to shortlist (S)" aria-label="Save startup">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button type="button" id="drawerShareBtn" class="icon-btn" title="Copy shareable link to this startup" aria-label="Share startup link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          </button>
+          <button type="button" id="closeDrawerBtn" class="icon-btn" aria-label="Close details">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="drawerContent" class="drawer-body"></div>
+    </section>
+
+    <!-- Ecosystem Insights Dashboard Modal -->
+    <div id="insightsBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="insightsTitle">
+      <div class="modal-card insights-card">
+        <div class="modal-head">
+          <div>
+            <h2 id="insightsTitle">South India Deep-Tech Snapshot</h2>
+            <p class="modal-sub">Click any state, sector, stage, or city below to filter or jump straight on the map.</p>
+          </div>
+          <button type="button" id="closeInsightsBtn" class="icon-btn" aria-label="Close insights">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="insightsBody" class="insights-body"></div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Startup Modal -->
+    <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <h2 id="modalTitle">Add a Deep-Tech Startup</h2>
+            <p class="modal-sub">Bubble size scales automatically with funding stage.</p>
+          </div>
+          <button type="button" id="closeModalBtn" class="icon-btn" aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <form id="startupForm" class="modal-form">
+          <div class="form-grid">
+            <label class="field span-2">
+              <span>Startup Name *</span>
+              <input id="fName" type="text" required placeholder="e.g. Kaveri Embedded Labs" maxlength="70" />
+            </label>
+
+            <label class="field">
+              <span>Sector *</span>
+              <select id="fSector" required></select>
+            </label>
+
+            <label class="field">
+              <span>Funding Stage (Bubble Size) *</span>
+              <select id="fStage" required>
+                <option value="Pre-Seed / Grant">Pre-Seed / Grant (Small)</option>
+                <option value="Bootstrapped">Bootstrapped (Small)</option>
+                <option value="Seed" selected>Seed (Medium-Small)</option>
+                <option value="Series A">Series A (Medium)</option>
+                <option value="Series B">Series B (Large)</option>
+                <option value="Series C">Series C (Extra Large)</option>
+                <option value="Acquired">Acquired / Corp (Large)</option>
+                <option value="Growth / Series F">Growth / Series F (Largest)</option>
+                <option value="Public (Listed)">Public / Listed (Largest)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Total Funding Raised</span>
+              <input id="fFunding" type="text" placeholder="e.g. $4.5M Seed or Grant" />
+            </label>
+
+            <label class="field">
+              <span>HW / FW Fit Tier</span>
+              <select id="fTier">
+                <option value="Tier A">Tier A (Strong HW/FW)</option>
+                <option value="Tier B">Tier B (Verify depth)</option>
+                <option value="Adjacent">Adjacent</option>
+                <option value="Software">Software / AI</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>State *</span>
+              <select id="fState" required>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>City / District *</span>
+              <input id="fCity" type="text" required placeholder="e.g. Chennai / Bengaluru" />
+            </label>
+
+            <label class="field span-2">
+              <span>Exact Area / Address *</span>
+              <input id="fArea" type="text" required placeholder="e.g. HSR Layout, Bengaluru / IITMRP, Chennai" />
+            </label>
+
+            <label class="field span-2">
+              <span>VCs / Institutional Investors / Grants</span>
+              <input id="fInvestors" type="text" placeholder="e.g. Speciale Invest, Peak XV, Accel, StartupTN" />
+            </label>
+
+            <label class="field span-2">
+              <span>Notable Angels / People Who Funded</span>
+              <input id="fAngels" type="text" placeholder="e.g. Anand Mahindra, Mukesh Bansal (optional)" />
+            </label>
+
+            <label class="field span-2">
+              <span>Flagship Product *</span>
+              <input id="fProduct" type="text" placeholder="e.g. Agnibaan Rocket, EndoBot, Secure IoT SoC" />
+            </label>
+
+            <label class="field span-2">
+              <span>Key Clients / Customers</span>
+              <input id="fClients" type="text" placeholder="e.g. ISRO, Tata Steel, Indian Army (or 'Undisclosed')" />
+            </label>
+
+            <label class="field span-2">
+              <span>What they build *</span>
+              <input id="fTagline" type="text" required placeholder="Short description of deep-tech product" maxlength="160" />
+            </label>
+
+            <label class="field">
+              <span>Official Website</span>
+              <input id="fWebsite" type="url" placeholder="https://company.com" />
+            </label>
+
+            <label class="field">
+              <span>Official Careers URL / HR Email</span>
+              <input id="fCareers" type="text" placeholder="https://company.com/careers" />
+            </label>
+
+            <label class="field span-2">
+              <span>Roles / People They Hire (comma separated)</span>
+              <input id="fRoles" type="text" placeholder="e.g. Embedded Firmware, Hardware Engineer, PCB, RF" />
+            </label>
+
+            <label class="field span-2">
+              <span>Technical Domains &amp; Skills (comma separated)</span>
+              <input id="fSkills" type="text" placeholder="e.g. Embedded C/C++, RTOS, STM32, CAN" />
+            </label>
+          </div>
+
+          <div class="pin-row">
+            <div class="pin-coords">
+              <span class="pin-label">Exact Coordinates</span>
+              <code id="fCoordReadout">12.9918, 80.2035</code>
+            </div>
+            <button type="button" id="pickOnMapBtn" class="btn-secondary">Pick on satellite map</button>
+          </div>
+
+          <div class="switch-row">
+            <label class="checkbox-label">
+              <input id="fHiringVerified" type="checkbox" />
+              <span>Official careers page / HR email verified</span>
+            </label>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="cancelModalBtn" class="btn-ghost">Cancel</button>
+            <button type="submit" id="submitFormBtn" class="btn-primary">Save Bubble</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Resume-Aware Apply, Fit Check & Tailored Email Modal -->
+    <div id="applyBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="applyModalTitle">
+      <div class="modal-card apply-card">
+        <div class="modal-head">
+          <div>
+            <h2 id="applyModalTitle">Resume Fit Check &amp; Apply</h2>
+            <p id="applyModalSub" class="modal-sub">Upload or paste your resume — check role fit and tailor your message.</p>
+          </div>
+          <button type="button" id="closeApplyBtn" class="icon-btn" aria-label="Close apply dialog">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="applyModalBody" class="apply-body"></div>
+      </div>
+    </div>
+
+    <!-- Dedicated Job Search Hub Modal -->
+    <div id="jobsBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="jobsTitle">
+      <div class="modal-card jobs-card">
+        <div class="modal-head">
+          <div>
+            <h2 id="jobsTitle">Hiring Hub — Live Roles &amp; Direct Emails</h2>
+            <p id="jobsSub" class="modal-sub">Real openings pulled from startups’ own official websites &amp; verified hiring emails.</p>
+          </div>
+          <button type="button" id="closeJobsBtn" class="icon-btn" aria-label="Close job search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="jobsBody" class="jobs-body"></div>
+      </div>
+    </div>
+
+    <!-- Deep-Tech Projects Lab & In-Depth Sector Guides Modal -->
+    <div id="projectsBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="projectsTitle">
+      <div class="modal-card projects-card">
+        <div class="modal-head">
+          <div>
+            <h2 id="projectsTitle">Deep-Tech Project Lab</h2>
+            <p id="projectsSub" class="modal-sub">Build hiring-grade projects classified by sector — master what South India startups actually test.</p>
+          </div>
+          <button type="button" id="closeProjectsBtn" class="icon-btn" aria-label="Close project lab">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="projectsBody" class="projects-body"></div>
+      </div>
+    </div>
+
+    <!-- Opt-In Hiring Alerts & Community Signup Modal -->
+    <div id="alertsBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="alertsTitle">
+      <div class="modal-card alerts-card">
+        <div class="modal-head">
+          <div>
+            <h2 id="alertsTitle">Get Live Hiring Alerts</h2>
+            <p class="modal-sub">Voluntarily share your email ID to receive new deep-tech openings, startup updates, or community notes.</p>
+          </div>
+          <button type="button" id="closeAlertsBtn" class="icon-btn" aria-label="Close alerts signup">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form id="alertsForm" class="modal-form">
+          <div class="form-grid">
+            <label class="field span-2">
+              <span>Your Name (optional)</span>
+              <input id="alName" type="text" placeholder="e.g. Arun Kumar" maxlength="80" />
+            </label>
+            <label class="field span-2">
+              <span>Email ID *</span>
+              <input id="alEmail" type="email" required placeholder="you@example.com" maxlength="140" />
+            </label>
+            <label class="field">
+              <span>Role / Interest</span>
+              <select id="alInterest">
+                <option value="Embedded / Firmware">Embedded / Firmware</option>
+                <option value="Hardware / PCB / RF">Hardware / PCB / RF</option>
+                <option value="FPGA / ASIC / VLSI">FPGA / ASIC / VLSI</option>
+                <option value="AI / ML / GenAI">AI / ML / GenAI</option>
+                <option value="Robotics / Drones / Space">Robotics / Drones / Space</option>
+                <option value="EV / Power Electronics / Mech">EV / Power Electronics / Mech</option>
+                <option value="Biotech / Quantum / Materials">Biotech / Quantum / Materials</option>
+                <option value="Student / Fresher / Intern">Student / Fresher / Intern</option>
+                <option value="Founder / Recruiter / VC">Founder / Recruiter / VC</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Preferred State</span>
+              <select id="alState">
+                <option value="All South India">All South India</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+              </select>
+            </label>
+          </div>
+          <div class="switch-row" style="margin-top:12px">
+            <label class="checkbox-label">
+              <input id="alConsent" type="checkbox" required />
+              <span>Yes, I agree to share my email ID for hiring alerts &amp; site updates. No spam, unsubscribe anytime.</span>
+            </label>
+          </div>
+          <div id="alStatusMsg" class="al-status hidden"></div>
+          <div class="modal-footer">
+            <button type="button" id="cancelAlertsBtn" class="btn-ghost">Cancel</button>
+            <button type="submit" id="alSubmitBtn" class="btn-primary">Subscribe</button>
+          </div>
+        </form>
+        <p class="al-privacy-note">Privacy: Stored securely in a private database — never publicly listed or shared. We never capture emails without your explicit consent.</p>
+      </div>
+    </div>
+
+    <!-- Hidden Creator Easter Egg Modal -->
+    <div id="creatorBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="creatorTitle">
+      <div class="creator-card">
+        <button type="button" id="closeCreatorBtn" class="creator-close" aria-label="Close creator note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div class="bb-lockup" aria-hidden="true">
+          <span class="bb-tile"><span class="bb-num">2</span><span class="bb-sym">He</span><span class="bb-mass">4.00</span></span><span class="bb-word">isenberg</span>
+        </div>
+        <h2 id="creatorTitle" class="creator-title">Made by Heisenberg</h2>
+        <p class="creator-real">Real name: <strong>Starwin</strong></p>
+        <p class="creator-quote">&ldquo;Say my name.&rdquo; Built to map South India&rsquo;s real deep-tech builders, labs, and verified startups.</p>
+        <div class="creator-hint">Discovered the hidden signature &middot; Find Your Startup</div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Authentication Sign-In / Sign-Up Gate -->
+  <div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authHeading">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="bm-dot d1"></span>
+          <span class="bm-dot d2"></span>
+          <span class="bm-dot d3"></span>
+        </div>
+        <div>
+          <h1 id="authHeading" class="auth-brand-title">Find Your Startup</h1>
+          <div class="auth-brand-sub">229 startups · 77 companies · Hiring Hub</div>
+        </div>
+      </div>
+
+      <p id="authSub" class="auth-sub">Sign in to access verified South India deep-tech startups, live job search, direct careers pages, verified HR emails &amp; project guides.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="authTabSignIn" class="auth-tab active" role="tab">Sign In</button>
+        <button type="button" id="authTabSignUp" class="auth-tab" role="tab">Create Account</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <div id="authSignupFields" class="hidden auth-signup-grid">
+          <label class="field span-2">
+            <span>Full Name *</span>
+            <input id="authName" type="text" placeholder="e.g. Arun Kumar" maxlength="80" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>Role / Interest</span>
+            <select id="authRole">
+              <option value="Student / Intern">Student / Intern</option>
+              <option value="Embedded / Firmware">Embedded / Firmware</option>
+              <option value="Hardware / PCB / RF">Hardware / PCB / RF</option>
+              <option value="FPGA / ASIC / VLSI">FPGA / ASIC / VLSI</option>
+              <option value="AI / ML / Software">AI / ML / Software</option>
+              <option value="Robotics / Space / EV">Robotics / Space / EV</option>
+              <option value="BioTech / Materials / CleanTech">BioTech / Materials</option>
+              <option value="Founder / Recruiter / VC">Founder / Recruiter / VC</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Preferred State</span>
+            <select id="authState">
+              <option value="All South India">All South India</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Email ID *</span>
+          <input id="authEmail" type="email" required placeholder="you@example.com" maxlength="140" autocomplete="email" />
+        </label>
+
+        <label class="field">
+          <span>Password * (min 6 chars)</span>
+          <input id="authPassword" type="password" required minlength="6" placeholder="Enter your password" autocomplete="current-password" />
+        </label>
+
+        <div id="authStatusMsg" class="al-status hidden"></div>
+
+        <button type="submit" id="authSubmitBtn" class="btn-primary auth-submit">Sign In &amp; Enter</button>
+      </form>
+
+      <p class="auth-foot-note">Secured with salted password hashing &amp; encrypted session cookies. Your login data is stored privately and never publicly listed.</p>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="data_south.js"></script>
+  <script src="data_tech.js"></script>
+  <script src="data_south_more.js"></script>
+  <script src="data_investors.js"></script>
+  <script src="data_contacts_audit.js"></script>
+  <script src="data_south_v2.js?v=20261228d"></script>
+  <script src="data_startupmap.js?v=20261228d"></script>
+  <script src="data_deeptech_filter.js?v=20261228e"></script>
+  <script src="data_tn_deep.js?v=20261229a"></script>
+  <script src="data_south_deep.js?v=20261229b"></script>
+  <script src="data_live_roles.js?v=20261229b"></script>
+  <script src="data_hiring_emails.js?v=20261229b"></script>
+  <script src="data_south_wave4.js?v=20261229f"></script>
+  <script src="data_tier23_wave5.js?v=20261229g"></script>
+  <script src="data_entities.js?v=20261229g"></script>
+  <script src="data_projects.js?v=20261228e"></script>
+  <script src="data_projects_v2.js?v=20261229a"></script>
+  <script src="projects_ui.js?v=20261229a"></script>
+  <script src="jobs_ui.js?v=20261229e"></script>
+  <script src="resume_apply.js?v=20261228d"></script>
+  <script src="auth_ui.js?v=20261229g"></script>
+  <script src="app.js?v=20261229c"></script>
+  <script src="space_count.js?v=20261229d"></script>
+  <script src="feedback_ui.js?v=20261229b"></script>
+  <script src="cleanup_ui.js?v=20261229e"></script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

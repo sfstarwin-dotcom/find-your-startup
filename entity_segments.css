@@ -1,0 +1,159 @@
+/* ==========================================================================
+   2-Segment Deep-Tech Toggle: Startups vs Companies (Sidebar & Drawer Badges)
+   ========================================================================== */
+.entity-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+.entity-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 29px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+.entity-seg-btn:hover { color: #0f172a; }
+.entity-seg-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16);
+}
+.entity-seg-btn .es-cnt {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+  color: inherit;
+}
+.entity-seg-btn.active .es-cnt {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.entity-pill-startup {
+  background: #dbeafe !important;
+  color: #1e40af !important;
+  border: 1px solid #93c5fd66;
+}
+.entity-pill-company {
+  background: #ede9fe !important;
+  color: #5b21b6 !important;
+  border: 1px solid #c4b5fd88;
+}
+.list-entity-tag {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+.list-entity-tag.startup { background: #eff6ff; color: #1d4ed8; }
+.list-entity-tag.company { background: #f5f3ff; color: #6d28d9; }
+
+/* Compact Startup Count Summary (replaces City / Hub section) */
+.space-count-section {
+  padding: 7px 12px;
+}
+.space-count-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border: 1px solid #dbeafe;
+}
+.sc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sc-scope {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sc-city-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #fff;
+  color: #1d4ed8;
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.sc-city-clear:hover { background: #eff6ff; }
+.sc-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.sc-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 5px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+.sc-stat.active {
+  border-color: #93c5fd;
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.08);
+}
+.sc-num {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+  color: #0f172a;
+}
+.sc-stat.startup .sc-num { color: #1d4ed8; }
+.sc-stat.company .sc-num { color: #6d28d9; }
+.sc-lbl {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+/* Live counts on Deep-Tech Sector chips */
+.sector-chip .sec-cnt {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 9.2px;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.sector-chip.active .sec-cnt {
+  color: var(--text);
+  font-weight: 700;
+}

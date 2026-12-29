@@ -1,0 +1,206 @@
+/* ==========================================================================
+   Authentication Gate & Session Manager — Find Your Startup
+   - Asks visitors to Sign In or Create Account before entering the app
+   - Verifies & persists accounts + login history via /api/auth (private Blob)
+   - HttpOnly HMAC-signed session cookie (30-day persistence, zero client passwords)
+   ========================================================================== */
+(function () {
+  const auth = {
+    mode: 'signin', // 'signin' | 'signup'
+    user: null,
+    onAuthenticated: null,
+    showToast: (m) => console.log(m),
+  };
+
+  function el(id) { return document.getElementById(id); }
+
+  function setStatus(msg, kind = 'err') {
+    const box = el('authStatusMsg');
+    if (!box) return;
+    if (!msg) {
+      box.className = 'al-status hidden';
+      box.textContent = '';
+      return;
+    }
+    box.className = `al-status ${kind === 'ok' ? 'ok' : 'err'}`;
+    box.textContent = msg;
+  }
+
+  function applyMode(mode) {
+    auth.mode = mode === 'signup' ? 'signup' : 'signin';
+    const isSignup = auth.mode === 'signup';
+    el('authTabSignIn')?.classList.toggle('active', !isSignup);
+    el('authTabSignUp')?.classList.toggle('active', isSignup);
+    el('authSignupFields')?.classList.toggle('hidden', !isSignup);
+    const nameInput = el('authName');
+    if (nameInput) nameInput.required = isSignup;
+    const submitBtn = el('authSubmitBtn');
+    if (submitBtn) submitBtn.textContent = isSignup ? 'Create Account & Enter' : 'Sign In & Enter';
+    const pwInput = el('authPassword');
+    if (pwInput) pwInput.autocomplete = isSignup ? 'new-password' : 'current-password';
+    const sub = el('authSub');
+    if (sub) {
+      sub.textContent = isSignup
+        ? 'Create your free account to explore 229 deep-tech startups + 77 companies across South India.'
+        : 'Sign in to access 229 deep-tech startups + 77 companies, live hiring hub, direct careers pages & verified HR emails.';
+    }
+    setStatus('');
+  }
+
+  function showGate() {
+    const gate = el('authGate');
+    if (gate) gate.classList.remove('hidden');
+    document.body.classList.add('auth-locked');
+  }
+
+  function hideGate() {
+    const gate = el('authGate');
+    if (gate) gate.classList.add('hidden');
+    document.body.classList.remove('auth-locked');
+  }
+
+  function updateUserBadge() {
+    const chip = el('userAccountChip');
+    const nameEl = el('userChipName');
+    const avatarEl = el('userChipAvatar');
+    if (!chip) return;
+    if (auth.user) {
+      const display = (auth.user.name || auth.user.email || 'U').trim();
+      if (nameEl) nameEl.textContent = display.split(/\s+/)[0].slice(0, 14);
+      if (avatarEl) avatarEl.textContent = display[0].toUpperCase();
+      chip.title = `${auth.user.name || 'User'} (${auth.user.email}) — Click to Sign Out`;
+      chip.classList.remove('hidden');
+    } else {
+      chip.classList.add('hidden');
+    }
+  }
+
+  async function checkSession() {
+    try {
+      const res = await fetch('/api/auth', { method: 'GET', credentials: 'same-origin' });
+      if (!res.ok) {
+        showGate();
+        return null;
+      }
+      const data = await res.json();
+      if (data?.authenticated && data.user) {
+        auth.user = data.user;
+        updateUserBadge();
+        hideGate();
+        if (typeof auth.onAuthenticated === 'function') auth.onAuthenticated(data.user);
+        return data.user;
+      }
+      auth.user = null;
+      updateUserBadge();
+      showGate();
+      return null;
+    } catch {
+      showGate();
+      return null;
+    }
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const isSignup = auth.mode === 'signup';
+    const email = (el('authEmail')?.value || '').trim();
+    const password = el('authPassword')?.value || '';
+    const name = (el('authName')?.value || '').trim();
+    const role = el('authRole')?.value || '';
+    const statePref = el('authState')?.value || 'All South India';
+
+    if (isSignup && name.length < 2) {
+      setStatus('Please enter your full name.');
+      return;
+    }
+    if (!email || !email.includes('@')) {
+      setStatus('Please enter a valid email address.');
+      return;
+    }
+    if (password.length < 6) {
+      setStatus('Password must be at least 6 characters.');
+      return;
+    }
+
+    const btn = el('authSubmitBtn');
+    const prevLabel = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = isSignup ? 'Creating account...' : 'Signing in...'; }
+    setStatus('');
+
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(isSignup
+          ? { action: 'signup', name, email, password, role, state: statePref }
+          : { action: 'login', email, password }
+        ),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStatus(data.error || 'Authentication failed. Please check your details.');
+        return;
+      }
+      auth.user = data.user;
+      updateUserBadge();
+      const pw = el('authPassword');
+      if (pw) pw.value = '';
+      setStatus(`Welcome, ${auth.user?.name || auth.user?.email}!`, 'ok');
+      setTimeout(() => {
+        hideGate();
+        auth.showToast(`Signed in as ${auth.user?.name || auth.user?.email}`);
+        if (typeof auth.onAuthenticated === 'function') auth.onAuthenticated(auth.user);
+      }, 280);
+    } catch {
+      setStatus('Could not reach sign-in server. Please check your internet connection and retry.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = prevLabel; }
+    }
+  }
+
+  async function logout() {
+    try {
+      await fetch('/api/auth', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'logout' }),
+      });
+    } catch { /* clear locally regardless */ }
+    auth.user = null;
+    updateUserBadge();
+    applyMode('signin');
+    showGate();
+    auth.showToast('Signed out');
+  }
+
+  function init(opts = {}) {
+    if (typeof opts.onAuthenticated === 'function') auth.onAuthenticated = opts.onAuthenticated;
+    if (typeof opts.showToast === 'function') auth.showToast = opts.showToast;
+
+    // Show gate immediately until session cookie is verified
+    showGate();
+    applyMode('signin');
+
+    el('authTabSignIn')?.addEventListener('click', () => applyMode('signin'));
+    el('authTabSignUp')?.addEventListener('click', () => applyMode('signup'));
+    el('authForm')?.addEventListener('submit', handleSubmit);
+    el('userAccountChip')?.addEventListener('click', () => {
+      if (!auth.user) return;
+      if (confirm(`Signed in as ${auth.user.name || auth.user.email} (${auth.user.email}).\n\nSign out?`)) {
+        logout();
+      }
+    });
+
+    checkSession();
+  }
+
+  window.AuthGate = {
+    init,
+    getUser: () => auth.user,
+    logout,
+    checkSession,
+    showGate,
+  };
+})();

@@ -1,0 +1,33 @@
+# Find Your Startup — South India Deep-Tech Map
+
+An interactive Esri satellite-map directory of **306 verified pure deep-tech entries** across South India (**229 startups + 77 companies**), spanning metros as well as **Tier-2 & Tier-3 innovation hubs** in Tamil Nadu, Karnataka, Telangana, Kerala, and Andhra Pradesh.
+
+**Live site:** https://find-your-startup.vercel.app
+
+## Coverage (Verified Dec 2026)
+
+| State | Startups | Companies | Total |
+| :--- | ---: | ---: | ---: |
+| Tamil Nadu | 89 | 16 | **105** |
+| Karnataka | 81 | 22 | **103** |
+| Telangana | 28 | 28 | **56** |
+| Kerala | 19 | 7 | **26** |
+| Andhra Pradesh | 12 | 4 | **16** |
+| **Total** | **229** | **77** | **306** |
+
+Includes Tier-2 & Tier-3 hubs such as Coimbatore, Hosur, Madurai, Trichy, Salem, Erode, Ranipet, Vellore, Karur, Tenkasi, Kanyakumari, Mysuru, Belagavi, Hubballi, Mangaluru, Kozhikode, Visakhapatnam, Tirupati, and Bhimavaram.
+
+## Key Features
+- **Satellite Map (`Leaflet` + Esri Imagery):** Bubbles scaled and colored by funding stage, grouped cleanly by state & city.
+- **2-Segment Pure Deep-Tech Toggle:** Filter between `Startups (229)` and `Companies (77)` (publicly listed NSE/BSE, PSUs, acquired/corporate subsidiaries, and established R&D/manufacturing firms).
+- **Direct Apply:** Every entry links directly to its official Careers Page (or official website fallback) plus direct `mailto:` links to verified HR/hiring emails where publicly published (zero guessed emails).
+- **Unified Hiring Hub (`/api/live-roles`):** Live-synced roles directly from 9 official ATS career boards (Ashby, Workable, Keka, official HTML) plus verified hiring email directory.
+- **Deep-Tech Project Lab:** High-value sector-classified engineering project blueprints.
+- **Auth & Private Persistence:** Salted `scrypt` password hashing, HMAC-signed `HttpOnly` session cookies, and private Vercel Blob storage (`/api/auth`, `/api/visitors`, `/api/subscribe`).
+
+## Architecture
+- Static frontend: `index.html`, `app.js`, `styles.css`, `entity_segments.css`, `hiring_hub.css`, `cleanup_ui.css`, `projects_v2.css`, `space_count.js`, `cleanup_ui.js`, `jobs_ui.js`, `projects_ui.js`, `auth_ui.js`
+- Verified datasets: `data*.js` (`data_south_wave4.js`, `data_tier23_wave5.js`, `data_entities.js`, `data_hiring_emails.js`, `data_live_roles.js`, `data_projects_v2.js`)
+- Vercel Serverless Functions: `api/auth.js`, `api/live-roles.js`, `api/subscribe.js`, `api/visitors.js`
+
+*Crafted by Heisenberg (Starwin).*
