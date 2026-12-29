@@ -1,16 +1,21 @@
 /* ==========================================================================
-   High-Value Deep-Tech Projects Lab v2 — Find Your Startup
-   Clean compact table + Engineering Spec Sheet blueprint format:
-   Problem → Target Specs → BOM → Checkable Milestones → Proof → Resume Bullet
+   High-Value Deep-Tech Projects Lab v3 — Find Your Startup
+   Features:
+     1. Core Fundamentals Required Blueprint per domain (Math/Physics,
+        HW/Systems, FW/SW/Protocols, Tools/Standards & Interview Traps)
+     2. 30 Hiring-Grade Engineering Blueprints (3 per sector: Intermediate,
+        Advanced, Capstone) with Architecture, Fundamentals, Specs, BOM,
+        Checkable Milestones, Proof, Interview Check & Resume Bullet.
    ========================================================================== */
 (function () {
   const PROGRESS_KEY = 'fys_proj_progress_v2';
 
   const ui = {
     sector: 'all',
-    level: 'all', // 'all' | 'Intermediate' | 'Capstone'
+    level: 'all', // 'all' | 'Intermediate' | 'Advanced' | 'Capstone'
     query: '',
     activeId: null,
+    showFundamentals: true,
     onJumpStartup: null,
     onFilterSector: null,
     getStartups: () => window.TN_INITIAL_STARTUPS || [],
@@ -32,6 +37,10 @@
 
   function getProjects() {
     return window.DEEPTECH_PROJECTS_V2 || [];
+  }
+
+  function getFundamentals(sectorId) {
+    return (window.DEEPTECH_FUNDAMENTALS || {})[sectorId] || null;
   }
 
   function getProgressMap() {
@@ -69,6 +78,51 @@
     if (bd) bd.classList.add('hidden');
   }
 
+  function renderFundamentalsPanel(sectorId) {
+    const f = getFundamentals(sectorId);
+    if (!f) return '';
+    const sec = getSectorMeta(sectorId);
+
+    return `
+      <section class="p2-fund-card" style="--fund-accent:${sec.color};--fund-soft:${sec.soft}">
+        <div class="p2-fund-head">
+          <div>
+            <span class="p2-fund-kicker" style="color:${sec.color}">Core Fundamentals Required</span>
+            <h3 class="p2-fund-title">${esc(f.domain)}</h3>
+            <p class="p2-fund-sub">${esc(f.tagline)}</p>
+          </div>
+          <button type="button" id="p2ToggleFundBtn" class="p2-fund-toggle">
+            ${ui.showFundamentals ? 'Hide ▲' : 'Show ▼'}
+          </button>
+        </div>
+        ${ui.showFundamentals ? `
+          <div class="p2-fund-grid">
+            <div class="p2-fund-box">
+              <h5>Math &amp; Physics</h5>
+              <ul>${f.mathPhysics.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+            </div>
+            <div class="p2-fund-box">
+              <h5>Hardware &amp; Systems</h5>
+              <ul>${f.hardwareSystems.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+            </div>
+            <div class="p2-fund-box">
+              <h5>Firmware, SW &amp; Protocols</h5>
+              <ul>${f.firmwareSoftware.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+            </div>
+            <div class="p2-fund-box">
+              <h5>Tools, Standards &amp; Test</h5>
+              <ul>${f.toolsStandards.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+            </div>
+          </div>
+          <div class="p2-traps-box">
+            <h5>Interview Traps Hiring Managers Actually Ask</h5>
+            <ol>${f.interviewTraps.map((q) => `<li>${esc(q)}</li>`).join('')}</ol>
+          </div>
+        ` : ''}
+      </section>
+    `;
+  }
+
   function render() {
     const body = document.getElementById('projectsBody');
     const titleEl = document.getElementById('projectsTitle');
@@ -88,8 +142,8 @@
       ui.activeId = null;
     }
 
-    if (titleEl) titleEl.textContent = 'High-Value Deep-Tech Projects';
-    if (subEl) subEl.textContent = `${projects.length} industry-grade engineering blueprints — real specs, BOM, milestones & proof benchmarks.`;
+    if (titleEl) titleEl.textContent = 'Deep-Tech Projects & Domain Fundamentals';
+    if (subEl) subEl.textContent = `${projects.length} hiring-grade blueprints + core math, hardware, firmware & interview fundamentals across all 10 domains.`;
 
     const q = ui.query.trim().toLowerCase();
     const filtered = projects.filter((p) => {
@@ -98,6 +152,7 @@
       if (q) {
         const hay = [
           p.title, p.problem, getSectorMeta(p.sector).label, p.level,
+          p.architecture || '', ...(p.fundamentals || []),
           ...(p.specs || []), ...(p.bom || []),
         ].join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
@@ -118,11 +173,19 @@
           `).join('')}
         </div>
 
+        ${ui.sector !== 'all' ? renderFundamentalsPanel(ui.sector) : `
+          <div class="p2-fund-hint">
+            <span class="p2-hint-badge">TIP</span>
+            <span>Click any domain tab above (Space, Defence, Robotics, EV, Silicon, AI, BioTech, Materials, IIoT, CleanTech) to unlock its <strong>Core Fundamentals Required</strong> &amp; real technical interview traps.</span>
+          </div>
+        `}
+
         <div class="p2-toolbar">
-          <input id="p2Search" class="p2-search" type="search" placeholder="Search STM32, RISC-V, OpenLane, FOC, BMS, LoRa, TensorRT..." value="${esc(ui.query)}" />
+          <input id="p2Search" class="p2-search" type="search" placeholder="Search STM32, RISC-V, CUDA, FOC, BMS, PTP, PCR, CLT, OpenLane, SDR..." value="${esc(ui.query)}" />
           <div class="p2-seg" role="group" aria-label="Filter by level">
             <button type="button" class="${ui.level === 'all' ? 'active' : ''}" data-p2-lvl="all">All</button>
             <button type="button" class="${ui.level === 'Intermediate' ? 'active' : ''}" data-p2-lvl="Intermediate">Intermediate</button>
+            <button type="button" class="${ui.level === 'Advanced' ? 'active' : ''}" data-p2-lvl="Advanced">Advanced</button>
             <button type="button" class="${ui.level === 'Capstone' ? 'active' : ''}" data-p2-lvl="Capstone">Capstone</button>
           </div>
           <span class="p2-summary-pill">${startedCount}/${projects.length} started</span>
@@ -142,7 +205,7 @@
             const done = getDoneSet(p).size;
             const total = p.milestones.length;
             const pct = Math.round((done / total) * 100);
-            const lvlCls = p.level === 'Capstone' ? 'cap' : 'mid';
+            const lvlCls = p.level === 'Capstone' ? 'cap' : (p.level === 'Advanced' ? 'adv' : 'mid');
             return `
               <div class="p2-row" data-p2-open="${p.id}" role="button" tabindex="0">
                 <div class="p2-row-main">
@@ -167,6 +230,10 @@
 
     body.querySelectorAll('[data-p2-sec]').forEach((b) => {
       b.addEventListener('click', () => { ui.sector = b.dataset.p2Sec; render(); });
+    });
+    body.querySelector('#p2ToggleFundBtn')?.addEventListener('click', () => {
+      ui.showFundamentals = !ui.showFundamentals;
+      render();
     });
     body.querySelectorAll('[data-p2-lvl]').forEach((b) => {
       b.addEventListener('click', () => { ui.level = b.dataset.p2Lvl; render(); });
@@ -202,7 +269,10 @@
       <div class="p2-shell">
         <div class="p2-bp-top">
           <button type="button" id="p2BackBtn" class="btn-secondary">← All Projects</button>
-          <button type="button" class="btn-primary" id="p2MapSecBtn">Filter ${esc(sec.short)} on Map ↗</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="p2DomainFundBtn" class="btn-secondary">${esc(sec.short)} Fundamentals</button>
+            <button type="button" class="btn-primary" id="p2MapSecBtn">Filter ${esc(sec.short)} on Map ↗</button>
+          </div>
         </div>
 
         <div class="p2-meta-strip">
@@ -216,6 +286,20 @@
           <h4>Engineering Problem</h4>
           <p class="p2-problem">${esc(p.problem)}</p>
         </div>
+
+        ${p.architecture ? `
+        <div class="p2-card p2-arch-card">
+          <h4>System Signal / Data Architecture</h4>
+          <div class="p2-arch-flow">${esc(p.architecture)}</div>
+        </div>` : ''}
+
+        ${(p.fundamentals && p.fundamentals.length) ? `
+        <div class="p2-card">
+          <h4>Strong Fundamentals Required Before Starting</h4>
+          <div class="p2-fund-chips">
+            ${p.fundamentals.map((fl) => `<span class="p2-fund-chip" style="border-color:${sec.color}44;background:${sec.soft};color:${sec.color}">${esc(fl)}</span>`).join('')}
+          </div>
+        </div>` : ''}
 
         <div class="p2-card">
           <h4>Target Pass / Fail Specs</h4>
@@ -247,6 +331,12 @@
           </div>
         </div>
 
+        ${p.interviewCheck ? `
+        <div class="p2-card p2-int-card">
+          <h4>Interview Question to Master for This Project</h4>
+          <p class="p2-int-q">&ldquo;${esc(p.interviewCheck)}&rdquo;</p>
+        </div>` : ''}
+
         <div class="p2-card p2-bullet-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <h4 style="margin:0">Resume Bullet (Replace With Your Measured Numbers)</h4>
@@ -271,6 +361,13 @@
     `;
 
     document.getElementById('p2BackBtn')?.addEventListener('click', () => {
+      ui.activeId = null;
+      render();
+      body.scrollTop = 0;
+    });
+    document.getElementById('p2DomainFundBtn')?.addEventListener('click', () => {
+      ui.sector = p.sector;
+      ui.showFundamentals = true;
       ui.activeId = null;
       render();
       body.scrollTop = 0;
@@ -308,7 +405,7 @@
   window.ProjectsLab = {
     open,
     close,
-    getMatchingProjects: () => [], // Removed from startup detail drawer per request
+    getMatchingProjects: () => [],
     getCompletedCount: (p) => getDoneSet(p).size,
   };
 })();

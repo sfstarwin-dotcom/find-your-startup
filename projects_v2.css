@@ -142,7 +142,169 @@
   border-radius: 999px;
 }
 .p2-lvl.cap { background: #fee2e2; color: #991b1b; }
+.p2-lvl.adv { background: #e0e7ff; color: #3730a3; }
 .p2-lvl.mid { background: #fef3c7; color: #92400e; }
+
+/* Domain Core Fundamentals Blueprint Panel */
+.p2-fund-hint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  font-size: 11.4px;
+  color: #0c4a6e;
+  line-height: 1.4;
+}
+.p2-hint-badge {
+  flex-shrink: 0;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #0284c7;
+  color: #fff;
+}
+.p2-fund-card {
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid var(--fund-accent, #2563eb);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.p2-fund-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.p2-fund-kicker {
+  font-size: 9.6px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.p2-fund-title {
+  margin: 2px 0 3px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.p2-fund-sub {
+  margin: 0;
+  font-size: 11.4px;
+  color: #475569;
+  line-height: 1.4;
+}
+.p2-fund-toggle {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  font-size: 10.6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.p2-fund-toggle:hover { background: #f1f5f9; }
+.p2-fund-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.p2-fund-box {
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+.p2-fund-box h5 {
+  margin: 0 0 6px;
+  font-size: 10.4px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0f172a;
+}
+.p2-fund-box ul {
+  margin: 0;
+  padding-left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #334155;
+}
+.p2-traps-box {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+}
+.p2-traps-box h5 {
+  margin: 0 0 5px;
+  font-size: 10.2px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #92400e;
+}
+.p2-traps-box ol {
+  margin: 0;
+  padding-left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.1px;
+  line-height: 1.42;
+  color: #78350f;
+}
+
+/* Spec Sheet Additions (Architecture, Fundamentals, Interview Question) */
+.p2-arch-card {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+.p2-arch-flow {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.8px;
+  line-height: 1.55;
+  color: #0f172a;
+  font-weight: 600;
+  word-break: break-word;
+}
+.p2-fund-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.p2-fund-chip {
+  font-size: 10.6px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+}
+.p2-int-card {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+.p2-int-card h4 { color: #92400e; }
+.p2-int-q {
+  margin: 0;
+  font-size: 11.8px;
+  font-weight: 600;
+  line-height: 1.48;
+  color: #78350f;
+}
 .p2-cost, .p2-dur { font-size: 11.2px; color: #334155; font-weight: 600; }
 .p2-prog-wrap { display: flex; flex-direction: column; gap: 3px; }
 .p2-prog-bar { height: 5px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
@@ -287,4 +449,5 @@
   .p2-row > :nth-child(5) { display: none; }
   .p2-meta-strip { grid-template-columns: 1fr 1fr; }
   .p2-two-col { grid-template-columns: 1fr; }
+  .p2-fund-grid { grid-template-columns: 1fr; }
 }

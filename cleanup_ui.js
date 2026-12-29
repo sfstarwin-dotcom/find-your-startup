@@ -1,13 +1,16 @@
 /* ==========================================================================
    UI Cleanup — Find Your Startup
    1. Removes "Add Startup" button & modal, "Verification Source", "Edit Pin",
-      drawer "Project to Build", and per-startup "Current Hiring" sections.
-   2. Replaces the "Resume Fit Check / Best Fit" Quick Apply card inside every
+      drawer "Project to Build", per-startup "Current Hiring" sections,
+      and the Star / Save Shortlist UI (#savedFilterBtn, #drawerSaveBtn, .list-star).
+   2. Renders verified founding years (`Est. YYYY`) in the startup drawer
+      header & sidebar list cards from window.FOUNDED_YEARS_MAP.
+   3. Replaces the "Resume Fit Check / Best Fit" Quick Apply card inside every
       startup drawer with direct:
         - Click to open Official Careers Page (or Official Website fallback)
         - Direct mailto: link to the verified Hiring / HR Email ID (when published)
         - Direct mailto: link to CEO Email (when published)
-   3. Updates top-bar #jobsBtn label to "Hiring" with live synced role count.
+   4. Updates top-bar #jobsBtn label to "Hiring" with live synced role count.
    ========================================================================== */
 (function () {
   function esc(v) {
@@ -36,6 +39,11 @@
     } catch (_) {}
     const init = Array.isArray(window.TN_INITIAL_STARTUPS) ? window.TN_INITIAL_STARTUPS : [];
     return init.find((s) => String(s?.name || '').trim().toLowerCase() === target) || null;
+  }
+
+  function getFoundedYear(s) {
+    if (!s) return null;
+    return s.founded || window.FOUNDED_YEARS_MAP?.[s.id] || null;
   }
 
   function resolveContact(s) {
@@ -137,6 +145,32 @@
     const body = document.getElementById('drawerContent');
     if (!body) return;
 
+    const titleText = body.querySelector('.drawer-title')?.textContent || '';
+    const startup = getStartupByName(titleText);
+    const yr = getFoundedYear(startup);
+
+    // Inject verified Founded Year badge cleanly into drawer header & location line
+    const badgeRow = document.getElementById('drawerBadgeRow');
+    if (badgeRow) {
+      badgeRow.querySelectorAll('.badge').forEach((b) => {
+        if (/live roles|careers verified/i.test(b.textContent || '')) b.remove();
+      });
+      badgeRow.querySelectorAll('.fys-founded-pill').forEach((el) => el.remove());
+      if (yr) {
+        const pill = document.createElement('span');
+        pill.className = 'fys-founded-pill';
+        pill.textContent = `Est. ${yr}`;
+        pill.title = `Founded / incorporated in ${yr}`;
+        badgeRow.appendChild(pill);
+      }
+    }
+
+    const locEl = body.querySelector('.drawer-location');
+    if (locEl && yr && !locEl.dataset.yearAdded) {
+      locEl.dataset.yearAdded = '1';
+      locEl.textContent = `${locEl.textContent} · Est. ${yr}`;
+    }
+
     // Remove drawer "Build a Project" mini-card
     body.querySelectorAll('.proj-mini-card').forEach((el) => el.remove());
 
@@ -146,8 +180,6 @@
     // Replace "Resume-Aware Quick Apply / Best Fit" card with direct Careers Page + HR email card
     const qaCard = body.querySelector('.quick-apply-card');
     if (qaCard) {
-      const titleText = body.querySelector('.drawer-title')?.textContent || '';
-      const startup = getStartupByName(titleText);
       if (startup) {
         qaCard.replaceWith(buildDirectApplyCard(startup));
       } else {
@@ -177,23 +209,40 @@
     body.querySelectorAll('.loc-note').forEach((note) => {
       note.textContent = 'City verified; exact street address not publicly confirmed.';
     });
+  }
 
-    // Remove "X Live Roles" / "Careers Verified" badges from drawer header
-    const badgeRow = document.getElementById('drawerBadgeRow');
-    if (badgeRow) {
-      badgeRow.querySelectorAll('.badge').forEach((b) => {
-        if (/live roles|careers verified/i.test(b.textContent || '')) b.remove();
-      });
-    }
+  function scrubStartupList() {
+    const list = document.getElementById('startupList');
+    if (!list) return;
+
+    // Remove every star button from sidebar cards
+    list.querySelectorAll('.list-star').forEach((el) => el.remove());
+
+    // Append verified `Est. YYYY` tag cleanly inside .list-funding
+    const yearsMap = window.FOUNDED_YEARS_MAP || {};
+    list.querySelectorAll('.list-card').forEach((card) => {
+      const id = card.dataset.id;
+      const yr = yearsMap[id];
+      if (!yr) return;
+      const fundEl = card.querySelector('.list-funding');
+      if (!fundEl || fundEl.querySelector('.fys-list-year')) return;
+      const tag = document.createElement('span');
+      tag.className = 'fys-list-year';
+      tag.textContent = `Est. ${yr}`;
+      fundEl.appendChild(tag);
+    });
   }
 
   function scrubGlobal() {
-    const addBtn = document.getElementById('openSubmitBtn');
-    if (addBtn) {
-      addBtn.setAttribute('aria-hidden', 'true');
-      addBtn.setAttribute('tabindex', '-1');
-      addBtn.style.display = 'none';
-    }
+    ['openSubmitBtn', 'savedFilterBtn', 'drawerSaveBtn'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.setAttribute('aria-hidden', 'true');
+        el.setAttribute('tabindex', '-1');
+        el.classList.remove('active');
+        el.style.display = 'none';
+      }
+    });
     ['modalBackdrop', 'applyBackdrop'].forEach((id) => {
       const modal = document.getElementById(id);
       if (modal) {
@@ -221,11 +270,25 @@
   }
 
   function boot() {
+    // Neutralize the legacy 's' bookmark shortcut cleanly in capture phase
+    document.addEventListener('keydown', (e) => {
+      const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 's') {
+        e.stopImmediatePropagation();
+      }
+    }, true);
+
     scrubGlobal();
     scrubDrawer();
+    scrubStartupList();
+
     const drawerEl = document.getElementById('drawerContent');
     if (drawerEl) {
       new MutationObserver(scrubDrawer).observe(drawerEl, { childList: true });
+    }
+    const listEl = document.getElementById('startupList');
+    if (listEl) {
+      new MutationObserver(scrubStartupList).observe(listEl, { childList: true });
     }
     window.addEventListener('fys:live-roles-synced', updateHiringBtnCount);
   }
