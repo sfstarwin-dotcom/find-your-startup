@@ -91,6 +91,7 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
-    return res.status(500).json({ error: 'Analytics store unavailable', detail: String(err?.message || err) });
+    console.error(err);
+    return res.status(500).json({ error: 'Analytics store unavailable' });
   }
 }

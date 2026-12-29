@@ -35,7 +35,9 @@ async function listAllBlobs(prefix) {
 }
 
 function csvCell(v) {
-  return `"${String(v ?? '').replace(/"/g, '""')}"`;
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // stop Excel/Sheets running it as a formula
+  return `"${s.replace(/"/g, '""')}"`;
 }
 
 export default async function handler(req, res) {
@@ -119,6 +121,7 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
-    return res.status(500).json({ error: 'Could not process request', detail: String(err?.message || err) });
+    console.error(err);
+    return res.status(500).json({ error: 'Could not process request' });
   }
 }

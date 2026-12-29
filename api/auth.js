@@ -19,7 +19,8 @@ async function readJsonBody(req) {
 
 function getSessionSecret() {
   if (process.env.AUTH_SESSION_SECRET) return process.env.AUTH_SESSION_SECRET;
-  const fallback = process.env.ADMIN_EXPORT_KEY || '';
+  const fallback = process.env.ADMIN_EXPORT_KEY;
+  if (!fallback) throw new Error('Set AUTH_SESSION_SECRET in Vercel');
   return crypto.createHash('sha256').update(`fys-session:${fallback}`).digest('hex');
 }
 
@@ -68,7 +69,7 @@ function parseCookies(header) {
     if (idx === -1) continue;
     const k = part.slice(0, idx).trim();
     const v = part.slice(idx + 1).trim();
-    out[k] = decodeURIComponent(v);
+    try { out[k] = decodeURIComponent(v); } catch { /* ignore bad cookie */ }
   }
   return out;
 }
@@ -160,7 +161,9 @@ async function listAllBlobs(prefix) {
 }
 
 function csvCell(v) {
-  return `"${String(v ?? '').replace(/"/g, '""')}"`;
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // stop Excel/Sheets running it as a formula
+  return `"${s.replace(/"/g, '""')}"`;
 }
 
 export default async function handler(req, res) {
@@ -320,6 +323,7 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
-    return res.status(500).json({ error: 'Authentication service unavailable', detail: String(err?.message || err) });
+    console.error(err);
+    return res.status(500).json({ error: 'Authentication service unavailable' });
   }
 }

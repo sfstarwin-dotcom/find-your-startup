@@ -192,7 +192,7 @@ function buildEmailHtml(sub, roles, updatedAt) {
       </p>
       <table style="width:100%;border-collapse:collapse">${rows}</table>
       <p style="margin:18px 0 6px;font-size:12px;color:#64748b">
-        Synced live at ${escHtml(updatedAt)} · Explore all 306 deep-tech startups &amp; companies at
+        Synced live at ${escHtml(updatedAt)} · Explore all 350 deep-tech startups &amp; companies at
         <a href="https://find-your-startup.vercel.app" style="color:#1d4ed8">find-your-startup.vercel.app</a>.
       </p>
     </div>
@@ -295,6 +295,7 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   } catch (err) {
-    return res.status(500).json({ ok: false, error: 'Digest service error', detail: String(err?.message || err) });
+    console.error(err);
+    return res.status(500).json({ ok: false, error: 'Digest service error' });
   }
 }
