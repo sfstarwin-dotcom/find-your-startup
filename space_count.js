@@ -1,6 +1,7 @@
 /* ==========================================================================
    Space Startup Count Summary + Live Sector Chip Counts
    Replaces the removed City / Hub section cleanly without touching app.js.
+   Filter logic mirrors app.js getFilteredStartups() 1-to-1 so counts match.
    ========================================================================== */
 (function () {
   const STORAGE_KEY = 'south_india_deeptech_v6';
@@ -96,18 +97,25 @@
       if (!sumEl) return;
 
       const base = records.filter((s) => {
-        if (f.stateName !== 'all' && (s.state || 'Tamil Nadu') !== f.stateName) return false;
+        const sState = s.state || 'Tamil Nadu';
+        if (f.stateName !== 'all' && sState !== f.stateName) return false;
         if (f.city !== 'all' && s.city !== f.city) return false;
         if (f.sector !== 'all' && s.sector !== f.sector) return false;
         if (f.stage !== 'all' && s.stage !== f.stage) return false;
         if (f.tier !== 'all' && s.tier !== f.tier) return false;
-        if (f.hiringVerifiedOnly && !(s.careersUrl || s.hiringEmail || s.email || s.ceoEmail)) return false;
+        if (f.hiringVerifiedOnly && !s.hiringVerified) return false;
         if (f.savedOnly && !savedIds.has(s.id)) return false;
         if (f.query) {
           const hay = [
-            s.name, s.location, s.city, s.state, s.description, s.sector, s.stage, s.funding,
-            s.product, ...(s.clients || []), ...(s.hiringRoles || []), ...(s.technologies || []),
-            ...(s.investors || []), s.founder, s.email, s.hiringEmail, s.ceoEmail,
+            s.name, sState, s.city, s.area, s.stage, s.fundingTotal || '', s.tagline,
+            s.investors || window.INVESTORS_MAP?.[s.id]?.investors || '',
+            s.angels || window.INVESTORS_MAP?.[s.id]?.angels || '',
+            s.product || '', s.newTech || '', s.clients || '',
+            s.roles || '', s.applyEmail || '', window.VERIFIED_EMAIL_MAP?.[s.id]?.email || '',
+            s.ceo || window.CONTACTS_MAP?.[s.id]?.ceo || '',
+            s.ceoEmail || window.CONTACTS_MAP?.[s.id]?.ceoEmail || '',
+            ...(window.LIVE_ROLES_MAP?.[s.id]?.roles || []).map((r) => `${r.title} ${r.dept || ''} ${r.location || ''}`),
+            s.officialDomain || '', s.source || '',
             sectorMap[s.sector]?.label || '', ...(s.skills || [])
           ].join(' ').toLowerCase();
           if (!hay.includes(f.query)) return false;

@@ -151,12 +151,14 @@ window.ROLE_FIXES_MAP = {
 window.CONTACTS_MAP = {
   // === Tamil Nadu ===
   uniphore: { ceo: 'Umesh Sachdev', companyEmail: '', companyEmailKind: '', ceoEmail: '' },
+  w4_tn_uniphore: { ceo: 'Umesh Sachdev', companyEmail: '', companyEmailKind: '', ceoEmail: '' },
   datapatterns: { ceo: 'S. Rangarajan (CMD)', companyEmail: 'jobs@datapatterns.co.in', companyEmailKind: 'Careers', ceoEmail: '' },
   ather: { ceo: 'Tarun Mehta', companyEmail: 'cs@atherenergy.com', companyEmailKind: 'Corporate', ceoEmail: '' },
   simpleenergy: { ceo: 'Suhas Rajkumar', companyEmail: '', companyEmailKind: '', ceoEmail: '' },
   agnikul: { ceo: 'Srinath Ravichandran', companyEmail: 'humancapital@agnikul.in', companyEmailKind: 'HR', ceoEmail: 'srinath@agnikul.in' },
   bigbangboom: { ceo: 'Dr. Shivaraman Ramaswamy / Pramesh Gopalan', companyEmail: 'query@bigbangboom.com', companyEmailKind: 'Contact', ceoEmail: '' },
   madstreetden: { ceo: 'Ashwini Asokan', companyEmail: 'sales@madstreetden.com', companyEmailKind: 'Contact', ceoEmail: '' },
+  w4_tn_madstreetden: { ceo: 'Ashwini Asokan', companyEmail: 'sales@madstreetden.com', companyEmailKind: 'Contact', ceoEmail: '' },
   detect: { ceo: 'Daniel Raj David', companyEmail: 'sangavi@detecttechnologies.com', companyEmailKind: 'HR', ceoEmail: '' },
   eplane: { ceo: 'Prof. Satya Chakravarthy', companyEmail: 'people@eplane.ai', companyEmailKind: 'HR', ceoEmail: '' },
   garuda: { ceo: 'Agnishwar Jayaprakash', companyEmail: 'careers@garudaaerospace.com', companyEmailKind: 'Careers', ceoEmail: '' },

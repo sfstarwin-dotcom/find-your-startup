@@ -69,7 +69,7 @@ export default async function handler(req, res) {
 
       return res.status(200).json({
         ok: true,
-        totalVisits,
+        totalVisits: Math.max(totalVisits, uniqueVisitors, 1),
         uniqueVisitors: Math.max(uniqueVisitors, 1),
         subscribers,
       });
@@ -83,7 +83,7 @@ export default async function handler(req, res) {
       ]);
       return res.status(200).json({
         ok: true,
-        totalVisits,
+        totalVisits: Math.max(totalVisits, uniqueVisitors),
         uniqueVisitors,
         subscribers,
       });

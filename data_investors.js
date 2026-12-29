@@ -10,6 +10,10 @@ window.INVESTORS_MAP = {
     investors: 'NVIDIA, AMD, Snowflake, Databricks, NEA, March Capital, Prosperity7 Ventures, National Grid Partners, BNF Capital',
     angels: 'Ray Stata (Analog Devices founder)'
   },
+  w4_tn_uniphore: {
+    investors: 'NVIDIA, AMD, Snowflake, Databricks, NEA, March Capital, Prosperity7 Ventures, National Grid Partners, BNF Capital',
+    angels: 'Ray Stata (Analog Devices founder)'
+  },
   datapatterns: {
     investors: 'Publicly Listed (NSE: DATAPATTNS) · Pre-IPO: Florintree Capital Partners · Institutional: Axis MF, White Oak, Franklin Templeton, Motilal Oswal, ADIA, Vanguard, BlackRock',
     angels: 'Promoters: S. Rangarajan, Rekha Murthy Rangarajan'
@@ -31,6 +35,10 @@ window.INVESTORS_MAP = {
     angels: '70+ HNI & angel syndicate backers'
   },
   madstreetden: {
+    investors: 'Avatar Growth Capital, Peak XV Partners (Sequoia India), Alpha Wave Global, Exfinity Venture Partners, growX ventures, Global Brain',
+    angels: '30+ early-stage angel investors'
+  },
+  w4_tn_madstreetden: {
     investors: 'Avatar Growth Capital, Peak XV Partners (Sequoia India), Alpha Wave Global, Exfinity Venture Partners, growX ventures, Global Brain',
     angels: '30+ early-stage angel investors'
   },

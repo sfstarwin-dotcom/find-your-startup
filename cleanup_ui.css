@@ -274,3 +274,54 @@
   background: #1e293b;
   color: #fff;
 }
+
+/* Mobile Overflow & Alignment Hardening */
+@media (max-width: 768px) {
+  html, body, .app-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  .topbar {
+    box-sizing: border-box !important;
+    max-width: calc(100% - 16px) !important;
+  }
+  .detail-drawer {
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: calc(100% - 16px) !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  .drawer-head, .drawer-body {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+  .funding-banner {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .da-ceo-head {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 480px) {
+  .topbar-actions {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    gap: 3px !important;
+  }
+  .topbar-actions .action-pill {
+    padding: 0 6px !important;
+    height: 30px !important;
+  }
+  .brand-cluster {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  .da-btn-row.two-col {
+    grid-template-columns: 1fr !important;
+  }
+}

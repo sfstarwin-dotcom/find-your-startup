@@ -3,7 +3,7 @@
    Consolidates ALL real hiring data directly from startups' own websites:
    1. Live Openings (real-time ATS sync + verified official-site snapshots)
    2. Hiring Emails Directory (only real, publicly published emails)
-   3. All Startups' Careers Portals (all 226 South India deep-tech startups)
+   3. All Startups' Careers Portals (all 306 South India deep-tech entries)
    ========================================================================== */
 (function () {
   const ui = {
@@ -14,6 +14,7 @@
     entityType: 'all', // 'all' | 'startup' | 'company'
     dept: 'all',
     emailKindFilter: 'all', // 'all' | 'hiring'
+    showAll: false,
     getStartups: () => window.TN_INITIAL_STARTUPS || [],
     onApply: null,
     onJumpStartup: null,
@@ -200,7 +201,7 @@
     }
 
     const syncedBoardsCount = Object.values(window.LIVE_ROLES_MAP || {}).filter(x => x?.liveSynced).length;
-    const visible = filtered.slice(0, 120);
+    const visible = ui.showAll ? filtered : filtered.slice(0, 120);
 
     body.innerHTML = `
       <div class="hh-kpi-strip">
@@ -257,8 +258,8 @@
       </div>
 
       <div class="jb-count-line">
-        Showing <strong>${visible.length}</strong> of <strong>${filtered.length}</strong> ${ui.scope === 'live' ? 'verified live openings' : ui.scope === 'emails' ? 'startups with verified published emails' : 'South India deep-tech startups'}
-        ${filtered.length > 120 ? ' — narrow search to view more' : ''}
+        Showing <strong>${visible.length}</strong> of <strong>${filtered.length}</strong> ${ui.scope === 'live' ? 'verified live openings' : ui.scope === 'emails' ? 'entries with verified published emails' : 'South India deep-tech entries'}
+        ${filtered.length > 120 && !ui.showAll ? ` — <button type="button" id="jbShowAllBtn" class="text-link" style="font-weight:700">Show all ${filtered.length}</button>` : ''}
       </div>
 
       <div class="jb-list">
@@ -268,7 +269,11 @@
 
     // Bind events
     body.querySelectorAll('[data-jb-scope]').forEach(btn => {
-      btn.addEventListener('click', () => { ui.scope = btn.dataset.jbScope; ui.dept = 'all'; render(); });
+      btn.addEventListener('click', () => { ui.scope = btn.dataset.jbScope; ui.dept = 'all'; ui.showAll = false; render(); });
+    });
+    document.getElementById('jbShowAllBtn')?.addEventListener('click', () => {
+      ui.showAll = true;
+      render();
     });
     const searchEl = document.getElementById('jbSearchInput');
     if (searchEl) {
