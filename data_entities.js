@@ -133,6 +133,11 @@
     w6_ts_cyient: 'Public (Listed · NSE: CYIENT)',
     w6_ts_bhel_hyd: 'Maharatna PSU (NSE: BHEL)',
     w6_ap_sdsc: 'Central Govt Spaceport · ISRO (1971)',
+
+    // Wave 7 Vijayawada (AP) Established Companies (3 — others stay 'startup')
+    w7_ap_efftronics: 'Established Railway IIoT Leader (1985)',
+    w7_ap_raps: 'Established Aero/Defence MSME (2019)',
+    w7_ap_aslprecision: 'Established Space Supplier (2004)',
   };
 
   window.DEEPTECH_COMPANY_IDS = COMPANY_IDS;
