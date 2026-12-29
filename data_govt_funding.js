@@ -322,6 +322,24 @@
       agencies: ['Central PSU (Dept. of Atomic Energy)'],
       details: 'Electronics Corporation of India Limited — Central PSU under DAE for strategic electronics, nuclear & defence systems.',
     },
+    w6_ts_bhel_hyd: {
+      type: 'PSU',
+      badge: 'Govt PSU',
+      agencies: ['Maharatna Central PSU (MoHI · NSE: BHEL)'],
+      details: 'BHEL Ramachandrapuram (Hyderabad) — heavy electricals, gas turbines, compressors & power-electronics engineering unit.',
+    },
+    w6_kl_vssc: {
+      type: 'PSU',
+      badge: 'Govt PSU',
+      agencies: ['ISRO / Department of Space (Govt of India)'],
+      details: 'Vikram Sarabhai Space Centre (Thumba, Thiruvananthapuram) — ISRO’s lead centre for PSLV, GSLV, LVM3 & Gaganyaan launch vehicles.',
+    },
+    w6_ap_sdsc: {
+      type: 'PSU',
+      badge: 'Govt PSU',
+      agencies: ['ISRO / Department of Space (Govt of India)'],
+      details: 'Satish Dhawan Space Centre SHAR (Sriharikota, AP) — India’s orbital spaceport for rocket integration, solid propulsion & telemetry.',
+    },
 
     // ================= KERALA — STARTUPS & PSUs =================
     kl_netrasemi: {

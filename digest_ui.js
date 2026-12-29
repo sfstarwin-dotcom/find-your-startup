@@ -188,7 +188,7 @@
       lastDigestRoles = Array.isArray(data.roles) ? data.roles : [];
       const deliveryNote = data.emailDeliveryConfigured
         ? 'Automated email delivery is active for subscribed emails.'
-        : 'Preview ready — owner can connect RESEND_API_KEY in Vercel to auto-email every subscriber.';
+        : 'Automated email sending is not active yet — click Open in Mail or Copy List below to save/send this list right now. (Owner: add RESEND_API_KEY in Vercel Environment Variables to enable automatic emails.)';
       if (statusEl) {
         statusEl.innerHTML = `<strong>${data.totalMatched}</strong> matching live roles (${data.govtCount} from <strong>🏛 Govt-Funded</strong> startups) out of ${data.totalLive} real-time openings.${data.stateFallback ? ' (Showing all South India matches.)' : ''} ${esc(deliveryNote)}`;
       }

@@ -1,6 +1,6 @@
 # Find Your Startup — South India Deep-Tech Map
 
-An interactive Esri satellite-map directory of **306 verified pure deep-tech entries** across South India (**229 startups + 77 companies**), spanning metros as well as **Tier-2 & Tier-3 innovation hubs** in Tamil Nadu, Karnataka, Telangana, Kerala, and Andhra Pradesh.
+An interactive Esri satellite-map directory of **340 verified pure deep-tech entries** across South India (**230 startups + 110 companies**), spanning metros as well as **Tier-2 & Tier-3 innovation hubs** in Tamil Nadu, Karnataka, Telangana, Kerala, and Andhra Pradesh.
 
 **Live site:** https://find-your-startup.vercel.app
 
@@ -8,18 +8,18 @@ An interactive Esri satellite-map directory of **306 verified pure deep-tech ent
 
 | State | Startups | Companies | Total |
 | :--- | ---: | ---: | ---: |
-| Tamil Nadu | 89 | 16 | **105** |
-| Karnataka | 81 | 22 | **103** |
-| Telangana | 28 | 28 | **56** |
-| Kerala | 19 | 7 | **26** |
-| Andhra Pradesh | 12 | 4 | **16** |
-| **Total** | **229** | **77** | **306** |
+| Tamil Nadu | 90 | 29 | **119** |
+| Karnataka | 81 | 34 | **115** |
+| Telangana | 28 | 32 | **60** |
+| Kerala | 19 | 10 | **29** |
+| Andhra Pradesh | 12 | 5 | **17** |
+| **Total** | **230** | **110** | **340** |
 
-Includes Tier-2 & Tier-3 hubs such as Coimbatore, Hosur, Madurai, Trichy, Salem, Erode, Ranipet, Vellore, Karur, Tenkasi, Kanyakumari, Mysuru, Belagavi, Hubballi, Mangaluru, Kozhikode, Visakhapatnam, Tirupati, and Bhimavaram.
+Includes Tier-2 & Tier-3 hubs such as Coimbatore, Pollachi, Hosur, Madurai, Trichy, Salem, Erode, Ranipet, Vellore, Karur, Tenkasi, Kanyakumari, Mysuru, Belagavi, Hubballi, Mangaluru, Kozhikode, Visakhapatnam, Tirupati, Sriharikota, and Bhimavaram.
 
 ## Key Features
 - **Satellite Map (`Leaflet` + Esri Imagery):** Bubbles scaled and colored by funding stage, grouped cleanly by state & city.
-- **2-Segment Pure Deep-Tech Toggle:** Filter between `Startups (229)` and `Companies (77)` (publicly listed NSE/BSE, PSUs, acquired/corporate subsidiaries, and established R&D/manufacturing firms).
+- **2-Segment Pure Deep-Tech Toggle:** Filter between `Startups (230)` and `Companies (110)` (publicly listed NSE/BSE, PSUs, ISRO space centres, acquired/corporate subsidiaries, and established embedded/semiconductor/aerospace R&D firms including embedUR Systems, e-con Systems, Jasmin Infotech, MBit Wireless, Mistral Solutions, Tata Elxsi, Sasken, iWave, Mirafra, Ignitarium, Medha Servo Drives, Kernex, Cyient, Pricol, Salzer, Avalon, VVDN).
 - **Verified Founding Years (`Est. YYYY`):** 209 publicly verified founding/incorporation years displayed across startup drawers, directory cards, and the Hiring Hub (zero fabricated years).
 - **Government Funding & PSU Tracking:** Verified government grant/scheme badges (`StartupTN`, `TANSEED`, `TN Space Tech Fund`, `iDEX`, `IN-SPACe / Antariksh VC`, `NQM`, `MeitY DLI / C2S`, `BIRAC`, `TDB`, `SIDBI`, `NIDHI`, `SISFS`, `KITVEN`, `KSUM`, plus central/state PSUs) with detailed agency cards and a sidebar filter toggle.
 - **Direct Apply:** Every entry links directly to its official Careers Page (or official website fallback) plus direct `mailto:` links to verified HR/hiring emails where publicly published (zero guessed emails).
@@ -29,7 +29,7 @@ Includes Tier-2 & Tier-3 hubs such as Coimbatore, Hosur, Madurai, Trichy, Salem,
 
 ## Architecture
 - Static frontend: `index.html`, `app.js`, `styles.css`, `entity_segments.css`, `hiring_hub.css`, `cleanup_ui.css`, `projects_v2.css`, `space_count.js`, `cleanup_ui.js`, `jobs_ui.js`, `projects_ui.js`, `auth_ui.js`
-- Verified datasets: `data*.js` (`data_south_wave4.js`, `data_tier23_wave5.js`, `data_entities.js`, `data_founded_years.js`, `data_fundamentals.js`, `data_hiring_emails.js`, `data_live_roles.js`, `data_projects_v2.js`, `data_projects_v3.js`)
+- Verified datasets: `data*.js` (`data_south_wave4.js`, `data_tier23_wave5.js`, `data_established_wave6.js`, `data_entities.js`, `data_founded_years.js`, `data_govt_funding.js`, `data_fundamentals.js`, `data_hiring_emails.js`, `data_live_roles.js`, `data_projects_v2.js`, `data_projects_v3.js`)
 - Vercel Serverless Functions: `api/auth.js`, `api/live-roles.js`, `api/subscribe.js`, `api/visitors.js`
 
 *Crafted by Heisenberg (Starwin).*

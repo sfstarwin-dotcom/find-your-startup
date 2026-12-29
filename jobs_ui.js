@@ -3,7 +3,7 @@
    Consolidates ALL real hiring data directly from startups' own websites:
    1. Live Openings (real-time ATS sync + verified official-site snapshots)
    2. Hiring Emails Directory (only real, publicly published emails)
-   3. All Startups' Careers Portals (all 306 South India deep-tech entries)
+   3. All Startups' Careers Portals (all 340 South India deep-tech entries)
    ========================================================================== */
 (function () {
   const ui = {
