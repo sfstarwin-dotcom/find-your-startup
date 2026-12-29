@@ -21,8 +21,9 @@ Includes Tier-2 & Tier-3 hubs such as Coimbatore, Hosur, Madurai, Trichy, Salem,
 - **Satellite Map (`Leaflet` + Esri Imagery):** Bubbles scaled and colored by funding stage, grouped cleanly by state & city.
 - **2-Segment Pure Deep-Tech Toggle:** Filter between `Startups (229)` and `Companies (77)` (publicly listed NSE/BSE, PSUs, acquired/corporate subsidiaries, and established R&D/manufacturing firms).
 - **Verified Founding Years (`Est. YYYY`):** 209 publicly verified founding/incorporation years displayed across startup drawers, directory cards, and the Hiring Hub (zero fabricated years).
+- **Government Funding & PSU Tracking:** Verified government grant/scheme badges (`StartupTN`, `TANSEED`, `TN Space Tech Fund`, `iDEX`, `IN-SPACe / Antariksh VC`, `NQM`, `MeitY DLI / C2S`, `BIRAC`, `TDB`, `SIDBI`, `NIDHI`, `SISFS`, `KITVEN`, `KSUM`, plus central/state PSUs) with detailed agency cards and a sidebar filter toggle.
 - **Direct Apply:** Every entry links directly to its official Careers Page (or official website fallback) plus direct `mailto:` links to verified HR/hiring emails where publicly published (zero guessed emails).
-- **Unified Hiring Hub (`/api/live-roles`):** Live-synced roles directly from 9 official ATS career boards (Ashby, Workable, Keka, official HTML) plus verified hiring email directory.
+- **Unified Hiring Hub (`/api/live-roles`) & Real-Time Job Digest (`/api/live-digest`):** Live-synced roles directly from 9 official ATS career boards plus personalized real-time live job digest previews inside the Alerts modal and owner-triggered Resend email delivery (`RESEND_API_KEY`) for consented subscribers (highlighting government-funded startups).
 - **Deep-Tech Projects & Domain Fundamentals Lab:** Core Math/Physics, Hardware/Systems, Firmware/Software, Tools/Standards & Interview Traps across all **10 deep-tech domains**, paired with **30 hiring-grade project blueprints** (Intermediate, Advanced, Capstone).
 - **Auth & Private Persistence:** Salted `scrypt` password hashing, HMAC-signed `HttpOnly` session cookies, and private Vercel Blob storage (`/api/auth`, `/api/visitors`, `/api/subscribe`).
 

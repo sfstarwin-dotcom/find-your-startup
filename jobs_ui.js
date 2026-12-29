@@ -330,6 +330,7 @@
   function renderLiveCard(j, i) {
     const sec = getSectorMeta(j.startup.sector);
     const yr = j.startup.founded || window.FOUNDED_YEARS_MAP?.[j.startup.id] || null;
+    const gi = j.startup.govtInfo || window.GOVT_FUNDING_MAP?.[j.startup.id] || null;
     const em = j.contact.email;
     const mailHref = em ? `mailto:${em}?subject=${encodeURIComponent(`Application: ${j.title} — ${j.startup.name}`)}` : '';
     return `
@@ -339,6 +340,7 @@
             ${j.liveSynced ? `<span class="lr-synced-badge">LIVE SYNCED</span>` : `<span class="jb-kind-pill live">OFFICIAL SITE</span>`}
             <span class="badge" style="background:${sec.soft};color:${sec.color};font-size:10px">${esc(sec.short)}</span>
             ${yr ? `<span class="hh-year-tag">Est. ${yr}</span>` : ''}
+            ${gi ? `<span class="govt-badge-pill ${gi.type === 'PSU' ? 'psu' : ''}" title="${esc((gi.agencies || []).join(' · '))}">🏛 ${esc(gi.badge)}</span>` : ''}
             ${j.dept ? `<span class="lr-dept-chip">${esc(j.dept)}</span>` : ''}
           </div>
           <h4 class="jb-title">${esc(j.title)}</h4>
@@ -371,6 +373,7 @@
   function renderCompanyCard(j, i) {
     const sec = getSectorMeta(j.startup.sector);
     const yr = j.startup.founded || window.FOUNDED_YEARS_MAP?.[j.startup.id] || null;
+    const gi = j.startup.govtInfo || window.GOVT_FUNDING_MAP?.[j.startup.id] || null;
     const em = j.contact.email;
     const mailHref = em ? `mailto:${em}?subject=${encodeURIComponent(`Application / Inquiry — ${j.startup.name}`)}` : '';
     return `
@@ -380,6 +383,7 @@
             ${j.liveCount ? `<span class="jb-kind-pill live">${j.liveCount} LIVE</span>` : ''}
             <span class="badge" style="background:${sec.soft};color:${sec.color};font-size:10px">${esc(sec.short)}</span>
             ${yr ? `<span class="hh-year-tag">Est. ${yr}</span>` : ''}
+            ${gi ? `<span class="govt-badge-pill ${gi.type === 'PSU' ? 'psu' : ''}" title="${esc((gi.agencies || []).join(' · '))}">🏛 ${esc(gi.badge)}</span>` : ''}
             <span class="lr-dept-chip">${esc(j.startup.state || 'Tamil Nadu')}</span>
             <span class="lr-dept-chip">${esc(j.startup.city)}</span>
           </div>
