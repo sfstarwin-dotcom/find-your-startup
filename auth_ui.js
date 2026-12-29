@@ -47,10 +47,11 @@
     setStatus('');
   }
 
-  function showGate() {
+  function showGate(hintMsg = '') {
     const gate = el('authGate');
     if (gate) gate.classList.remove('hidden');
     document.body.classList.add('auth-locked');
+    setStatus(hintMsg || '', 'err');
   }
 
   function hideGate() {
@@ -61,8 +62,12 @@
 
   function updateUserBadge() {
     const chip = el('userAccountChip');
+    const signInBtn = el('signInBtn');
     const nameEl = el('userChipName');
     const avatarEl = el('userChipAvatar');
+    if (signInBtn) {
+      signInBtn.classList.toggle('hidden', Boolean(auth.user));
+    }
     if (!chip) return;
     if (auth.user) {
       const display = (auth.user.name || auth.user.email || 'U').trim();
@@ -79,7 +84,8 @@
     try {
       const res = await fetch('/api/auth', { method: 'GET', credentials: 'same-origin' });
       if (!res.ok) {
-        showGate();
+        auth.user = null;
+        updateUserBadge();
         return null;
       }
       const data = await res.json();
@@ -92,10 +98,10 @@
       }
       auth.user = null;
       updateUserBadge();
-      showGate();
       return null;
     } catch {
-      showGate();
+      auth.user = null;
+      updateUserBadge();
       return null;
     }
   }
@@ -171,7 +177,6 @@
     auth.user = null;
     updateUserBadge();
     applyMode('signin');
-    showGate();
     auth.showToast('Signed out');
   }
 
@@ -179,10 +184,21 @@
     if (typeof opts.onAuthenticated === 'function') auth.onAuthenticated = opts.onAuthenticated;
     if (typeof opts.showToast === 'function') auth.showToast = opts.showToast;
 
-    // Show gate immediately until session cookie is verified
-    showGate();
+    // Leave the site open while checking session; never block on load
+    hideGate();
     applyMode('signin');
+    updateUserBadge();
 
+    el('signInBtn')?.addEventListener('click', () => showGate());
+    el('closeAuthGateBtn')?.addEventListener('click', hideGate);
+    el('authGate')?.addEventListener('click', (e) => {
+      if (e.target === el('authGate')) hideGate();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !el('authGate')?.classList.contains('hidden')) {
+        hideGate();
+      }
+    });
     el('authTabSignIn')?.addEventListener('click', () => applyMode('signin'));
     el('authTabSignUp')?.addEventListener('click', () => applyMode('signup'));
     el('authForm')?.addEventListener('submit', handleSubmit);
@@ -202,5 +218,6 @@
     logout,
     checkSession,
     showGate,
+    hideGate,
   };
 })();

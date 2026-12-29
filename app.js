@@ -117,6 +117,11 @@
   }
 
   function toggleSaved(id) {
+    if (!window.AuthGate?.getUser?.()) {
+      showToast('Please sign in first to save startups.');
+      window.AuthGate?.showGate?.('Sign in or create an account to save startups.');
+      return;
+    }
     const s = state.startups.find(i => i.id === id);
     if (!s) return;
     if (state.savedIds.has(id)) {
@@ -1970,7 +1975,15 @@
 
   function openAlertsModal() {
     if (!els.alertsBackdrop) return;
+    const user = window.AuthGate?.getUser?.();
+    if (!user) {
+      showToast('Please sign in first to subscribe to hiring alerts.');
+      window.AuthGate?.showGate?.('Please sign in or create an account to subscribe to hiring alerts.');
+      return;
+    }
     if (els.alStatusMsg) { els.alStatusMsg.className = 'al-status hidden'; els.alStatusMsg.textContent = ''; }
+    if (els.alName && !els.alName.value && user.name) els.alName.value = user.name;
+    if (els.alEmail && !els.alEmail.value && user.email) els.alEmail.value = user.email;
     const savedResume = window.ResumeApply?.getStoredResume?.();
     if (savedResume) {
       if (els.alName && !els.alName.value && savedResume.name) els.alName.value = savedResume.name;
@@ -1985,6 +1998,12 @@
 
   async function handleAlertsSubmit(e) {
     e.preventDefault();
+    const user = window.AuthGate?.getUser?.();
+    if (!user) {
+      showToast('Please sign in first to subscribe to hiring alerts.');
+      window.AuthGate?.showGate?.('Please sign in or create an account to subscribe to hiring alerts.');
+      return;
+    }
     const email = (els.alEmail?.value || '').trim();
     const consent = Boolean(els.alConsent?.checked);
     if (!email || !consent) {

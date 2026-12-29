@@ -161,8 +161,9 @@
       }).catch(() => {});
     });
 
-    // Auto-preview right after subscribing
+    // Auto-preview right after subscribing (only when signed in)
     form.addEventListener('submit', () => {
+      if (!window.AuthGate?.getUser?.()) return;
       setTimeout(() => loadDigestPreview(), 900);
     });
   }
