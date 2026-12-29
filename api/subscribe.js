@@ -40,12 +40,60 @@ function csvCell(v) {
   return `"${s.replace(/"/g, '""')}"`;
 }
 
+function getClientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || String(req.headers['x-real-ip'] || '').trim() || req.socket?.remoteAddress || 'unknown';
+}
+
+// Shared rate limiter via Vercel Blob (works across serverless instances; hashes IPs so no raw IPs are stored)
+async function checkRateLimit(bucket, req, maxAttempts = 10, windowMs = 10 * 60 * 1000) {
+  const ipHash = crypto.createHash('sha256').update(`rl:${bucket}:${getClientIp(req)}`).digest('hex').slice(0, 20);
+  const path = `ratelimit/${bucket}_${ipHash}.json`;
+  const now = Date.now();
+  try {
+    let rec = null;
+    try {
+      const obj = await get(path, { access: 'private', useCache: false });
+      if (obj?.statusCode === 200 && obj.stream) {
+        rec = JSON.parse(await new Response(obj.stream).text());
+      }
+    } catch { /* first request in window */ }
+
+    if (!rec || typeof rec.windowStart !== 'number' || now - rec.windowStart >= windowMs) {
+      rec = { count: 1, windowStart: now };
+    } else {
+      rec = { count: (Number(rec.count) || 0) + 1, windowStart: rec.windowStart };
+    }
+
+    await put(path, JSON.stringify(rec), {
+      access: 'private',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: 'application/json',
+    });
+
+    if (rec.count > maxAttempts) {
+      const retryAfterSec = Math.max(1, Math.ceil((rec.windowStart + windowMs - now) / 1000));
+      return { allowed: false, retryAfterSec };
+    }
+    return { allowed: true, retryAfterSec: 0 };
+  } catch (err) {
+    console.error('Rate limit check error:', err);
+    return { allowed: true, retryAfterSec: 0 };
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
   try {
     // Public opt-in signup (explicit consent required)
     if (req.method === 'POST') {
+      const rl = await checkRateLimit('subscribe', req, 10, 10 * 60 * 1000);
+      if (!rl.allowed) {
+        res.setHeader('Retry-After', String(rl.retryAfterSec));
+        return res.status(429).json({ error: 'Too many subscription attempts. Please try again in a few minutes.' });
+      }
       const body = await readJsonBody(req);
       const email = String(body.email || '').trim().toLowerCase().slice(0, 140);
       const name = String(body.name || '').trim().slice(0, 80);
@@ -85,7 +133,7 @@ export default async function handler(req, res) {
     // Protected owner export ONLY (requires ADMIN_EXPORT_KEY)
     if (req.method === 'GET') {
       const expectedKey = process.env.ADMIN_EXPORT_KEY || '';
-      const providedKey = req.query?.key || req.headers['x-admin-key'] || '';
+      const providedKey = req.headers['x-admin-key'] || '';
       if (!keysEqual(providedKey, expectedKey)) {
         return res.status(401).json({ error: 'Unauthorized — valid admin key required.' });
       }

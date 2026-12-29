@@ -18,10 +18,52 @@ async function readJsonBody(req) {
 }
 
 function getSessionSecret() {
-  if (process.env.AUTH_SESSION_SECRET) return process.env.AUTH_SESSION_SECRET;
-  const fallback = process.env.ADMIN_EXPORT_KEY;
-  if (!fallback) throw new Error('Set AUTH_SESSION_SECRET in Vercel');
-  return crypto.createHash('sha256').update(`fys-session:${fallback}`).digest('hex');
+  const secret = process.env.AUTH_SESSION_SECRET;
+  if (!secret) throw new Error('Set AUTH_SESSION_SECRET in Vercel');
+  return secret;
+}
+
+function getClientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || String(req.headers['x-real-ip'] || '').trim() || req.socket?.remoteAddress || 'unknown';
+}
+
+// Shared rate limiter via Vercel Blob (works across serverless instances; hashes IPs so no raw IPs are stored)
+async function checkRateLimit(bucket, req, maxAttempts = 10, windowMs = 10 * 60 * 1000) {
+  const ipHash = crypto.createHash('sha256').update(`rl:${bucket}:${getClientIp(req)}`).digest('hex').slice(0, 20);
+  const path = `ratelimit/${bucket}_${ipHash}.json`;
+  const now = Date.now();
+  try {
+    let rec = null;
+    try {
+      const obj = await get(path, { access: 'private', useCache: false });
+      if (obj?.statusCode === 200 && obj.stream) {
+        rec = JSON.parse(await new Response(obj.stream).text());
+      }
+    } catch { /* first request in window */ }
+
+    if (!rec || typeof rec.windowStart !== 'number' || now - rec.windowStart >= windowMs) {
+      rec = { count: 1, windowStart: now };
+    } else {
+      rec = { count: (Number(rec.count) || 0) + 1, windowStart: rec.windowStart };
+    }
+
+    await put(path, JSON.stringify(rec), {
+      access: 'private',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: 'application/json',
+    });
+
+    if (rec.count > maxAttempts) {
+      const retryAfterSec = Math.max(1, Math.ceil((rec.windowStart + windowMs - now) / 1000));
+      return { allowed: false, retryAfterSec };
+    }
+    return { allowed: true, retryAfterSec: 0 };
+  } catch (err) {
+    console.error('Rate limit check error:', err);
+    return { allowed: true, retryAfterSec: 0 };
+  }
 }
 
 function keysEqual(a, b) {
@@ -175,7 +217,7 @@ export default async function handler(req, res) {
       const exportType = String(req.query?.export || '').toLowerCase();
       if (exportType === 'users' || exportType === 'logins') {
         const expectedKey = process.env.ADMIN_EXPORT_KEY || '';
-        const providedKey = req.query?.key || req.headers['x-admin-key'] || '';
+        const providedKey = req.headers['x-admin-key'] || '';
         if (!keysEqual(providedKey, expectedKey)) {
           return res.status(401).json({ error: 'Unauthorized — valid admin key required.' });
         }
@@ -247,6 +289,11 @@ export default async function handler(req, res) {
       }
 
       if (action === 'signup') {
+        const rl = await checkRateLimit('signup', req, 10, 10 * 60 * 1000);
+        if (!rl.allowed) {
+          res.setHeader('Retry-After', String(rl.retryAfterSec));
+          return res.status(429).json({ error: 'Too many signup attempts. Please try again in a few minutes.' });
+        }
         const name = String(body.name || '').trim().slice(0, 80);
         const role = String(body.role || '').trim().slice(0, 80);
         const statePref = String(body.state || 'All South India').trim().slice(0, 50);
@@ -289,6 +336,11 @@ export default async function handler(req, res) {
       }
 
       if (action === 'login') {
+        const rl = await checkRateLimit('login', req, 10, 10 * 60 * 1000);
+        if (!rl.allowed) {
+          res.setHeader('Retry-After', String(rl.retryAfterSec));
+          return res.status(429).json({ error: 'Too many login attempts. Please try again in a few minutes.' });
+        }
         const existing = await readUser(email);
         if (!existing || !existing.salt || !existing.passwordHash) {
           return res.status(401).json({ error: 'Invalid email or password.' });

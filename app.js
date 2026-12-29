@@ -175,6 +175,7 @@
               newTech: roleFix?.newTech || s.newTech || tech,
               applyEmail: contactRec?.companyEmail || s.applyEmail || emailRec?.email,
               applyEmailKind: contactRec?.companyEmailKind || s.applyEmailKind || emailRec?.kind,
+              lastChecked: s.lastChecked || emailRec?.lastChecked || (s.hiringVerified ? (window.HIRING_LAST_CHECKED || '2026-12-29') : ''),
               ceo: contactRec?.ceo || s.ceo || '',
               ceoEmail: contactRec?.ceoEmail || s.ceoEmail || '',
               investors: s.investors || invRec?.investors || '',
@@ -1387,7 +1388,7 @@
       <div class="kpi-grid">
         <div class="kpi-tile"><div class="kpi-val">${total}</div><div class="kpi-label">Verified Startups</div></div>
         <div class="kpi-tile"><div class="kpi-val">${statesSet.size}</div><div class="kpi-label">South States</div></div>
-        <div class="kpi-tile"><div class="kpi-val">${tierA}</div><div class="kpi-label">Tier A HW / FW</div></div>
+        <div class="kpi-tile"><div class="kpi-val">${tierA}</div><div class="kpi-label">Strong hardware or firmware</div></div>
         <div class="kpi-tile"><div class="kpi-val">${hiringLive}</div><div class="kpi-label">Careers Live</div></div>
       </div>
 

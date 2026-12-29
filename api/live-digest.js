@@ -246,7 +246,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       const expectedKey = process.env.ADMIN_EXPORT_KEY || '';
-      const providedKey = req.query?.key || req.headers['x-admin-key'] || '';
+      const providedKey = req.headers['x-admin-key'] || '';
       if (!keysEqual(providedKey, expectedKey)) {
         return res.status(401).json({ ok: false, error: 'Unauthorized — valid admin key required.' });
       }

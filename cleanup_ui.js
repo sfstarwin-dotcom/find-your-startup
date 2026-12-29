@@ -69,7 +69,8 @@
 
     const ceoName = s.ceo || contactRec?.ceo || '';
     const ceoEmail = s.ceoEmail || contactRec?.ceoEmail || '';
-    return { careerUrl, isCareerPage, hiringEmail, emailKind, isDedicated, ceoName, ceoEmail };
+    const lastChecked = s.lastChecked || contactRec?.lastChecked || emailRec?.lastChecked || ((hiringEmail || s.hiringVerified) ? (window.HIRING_LAST_CHECKED || '2026-12-29') : '');
+    return { careerUrl, isCareerPage, hiringEmail, emailKind, isDedicated, ceoName, ceoEmail, lastChecked };
   }
 
   function buildDirectApplyCard(s) {
@@ -101,6 +102,7 @@
           <button type="button" class="da-copy-btn" data-da-copy="${esc(c.hiringEmail)}">Copy</button>
         </div>
       ` : `<p class="da-no-email">No public HR email published — apply directly on the Careers Page above.</p>`}
+      ${c.lastChecked ? `<div class="da-last-checked">Last checked: ${esc(c.lastChecked)}</div>` : ''}
       ${(c.ceoName || c.ceoEmail) ? `
         <div class="da-ceo-box">
           <div class="da-ceo-head">
