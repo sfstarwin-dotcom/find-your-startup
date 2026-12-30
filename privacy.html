@@ -86,10 +86,12 @@
       <li>A login-event record for each sign-up and sign-in containing the action (<code>signup</code> or <code>login</code>), name, email, role, state, timestamp, and browser user-agent string (truncated to 180 characters).</li>
     </ul>
 
-    <h2>2. Hiring alert subscriptions (stored on server)</h2>
-    <p>Subscribing to hiring alerts via <code>/api/subscribe</code> requires being signed in and checking the consent box. We take your email address directly from your verified session (not from the form body) and store:</p>
+    <h2>2. Hiring alert subscriptions (double opt-in, stored on server)</h2>
+    <p>Subscribing to hiring alerts via <code>/api/subscribe</code> requires being signed in, checking the consent box, and confirming your email address (double opt-in). We take your email address directly from your verified session (not from the form body) and store:</p>
     <ul>
-      <li>Your name, account email, role/interest preference, preferred state, consent status (<code>true</code>), subscription timestamp, and your anonymous browser visitor ID (if provided).</li>
+      <li>Your name, account email, role/interest preference, preferred state, consent status (<code>true</code>), confirmation status (<code>confirmed: false</code> until you click the link and submit confirmation; <code>confirmed: true</code> and confirmation timestamp afterward), subscription timestamp, and your anonymous browser visitor ID (if provided).</li>
+      <li>When you subscribe for the first time (or before confirming), we send a 24-hour signed confirmation link via Resend. Opening the link shows a Confirm button; only submitting that confirmation sets <code>confirmed: true</code>. Only confirmed subscribers receive digest emails from <code>/api/live-digest</code> (older records without a confirmation flag are treated as unconfirmed).</li>
+      <li>If the confirmation email cannot be sent, we show an error and do not report you as subscribed. If you are already confirmed and update your preferences, you stay confirmed.</li>
       <li>We do not sell, publish, or share subscriber lists with third parties.</li>
       <li>Every digest email sent through <code>/api/live-digest</code> includes a signed unsubscribe link and one-click <code>List-Unsubscribe</code> header. Opening the link shows a confirmation button; confirming deletes your subscription record.</li>
     </ul>
@@ -133,7 +135,7 @@
     </ul>
 
     <div class="note">
-      <strong>Contact:</strong> For privacy questions or data requests, email <strong>[YOUR_CONTACT_EMAIL@EXAMPLE.COM]</strong>.
+      <strong>Contact:</strong> For privacy questions or data requests, email <strong>YOUR_EMAIL</strong>.
     </div>
   </main>
 </body>

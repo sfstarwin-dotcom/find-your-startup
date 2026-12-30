@@ -1,18 +1,19 @@
 /* ==========================================================================
-   UI Cleanup — Find Your Startup
-   1. Removes "Add Startup" button & modal, "Verification Source", "Edit Pin",
-      drawer "Project to Build", per-startup "Current Hiring" sections,
-      and the Star / Save Shortlist UI (#savedFilterBtn, #drawerSaveBtn, .list-star).
-   2. Renders verified founding years (`Est. YYYY`) in the startup drawer
-      header & sidebar list cards from window.FOUNDED_YEARS_MAP.
-   3. Replaces the "Resume Fit Check / Best Fit" Quick Apply card inside every
-      startup drawer with direct:
-        - Click to open Official Careers Page (or Official Website fallback)
-        - Direct mailto: link to the verified Hiring / HR Email ID (when published)
-        - Direct mailto: link to CEO Email (when published)
-   4. Updates top-bar #jobsBtn label to "Hiring" with live synced role count.
+   UI Cleanup, Data Confidence, Deduplicated Sources & 3-Startup Comparison
+   1. Keeps "Add Startup" modal hidden while keeping the localStorage Saved
+      Shortlist (#savedFilterBtn, #drawerSaveBtn, .list-star) fully active.
+   2. Renders verified Founding Years (`Est. YYYY`) and honest Data Confidence
+      labels (`Verified`, `Partially Verified`, `Unverified`).
+   3. Deduplicates source URLs across Funding Details and Verification sections
+      (never repeating the same link twice in a single startup drawer).
+   4. Displays explicit `Last checked` dates (flagging missing or future dates)
+      and a visible `⚑ Report incorrect information` button on every drawer.
+   5. Adds up-to-3 Startup Side-by-Side Comparison tray & modal.
    ========================================================================== */
 (function () {
+  const COMPARE_KEY = 'fys_compare_ids_v1';
+  const MAX_COMPARE = 3;
+
   function esc(v) {
     return String(v ?? '').replace(/[&<>"']/g, (ch) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -22,6 +23,29 @@
   function safeHttp(url) {
     const val = String(url || '').trim();
     return /^https?:\/\//i.test(val) ? val : '';
+  }
+
+  function normalizeUrl(url) {
+    return String(url || '').trim().replace(/\/+$/, '').toLowerCase();
+  }
+
+  function loadCompareIds() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(COMPARE_KEY) || '[]');
+      if (Array.isArray(parsed)) return parsed.slice(0, MAX_COMPARE);
+    } catch (_) {}
+    return [];
+  }
+
+  function saveCompareIds(ids) {
+    try { localStorage.setItem(COMPARE_KEY, JSON.stringify(ids.slice(0, MAX_COMPARE))); } catch (_) {}
+  }
+
+  let compareIds = loadCompareIds();
+
+  function getStartupById(id) {
+    const init = Array.isArray(window.TN_INITIAL_STARTUPS) ? window.TN_INITIAL_STARTUPS : [];
+    return init.find((s) => s.id === id) || null;
   }
 
   function getStartupByName(name) {
@@ -45,6 +69,29 @@
     if (!s) return null;
     return s.founded || window.FOUNDED_YEARS_MAP?.[s.id] || null;
   }
+
+  function getDataConfidence(s) {
+    if (!s) return { label: 'Unverified', cls: 'unverified', reason: 'Missing record' };
+    const emailRec = window.VERIFIED_EMAIL_MAP?.[s.id];
+    const contactRec = window.CONTACTS_MAP?.[s.id];
+    const liveData = window.LIVE_ROLES_MAP?.[s.id];
+    const hasSite = Boolean(safeHttp(s.website));
+    const hasChecked = Boolean(s.lastChecked || contactRec?.lastChecked || emailRec?.lastChecked);
+    const hasFundingSrc = Boolean(safeHttp(s.fundingDetails?.sourceUrl));
+    const hasEmailSrc = Boolean(safeHttp(emailRec?.source));
+    const hasEmail = Boolean(contactRec?.companyEmail || s.applyEmail || emailRec?.email);
+    const hasGovt = Boolean(s.govtInfo || window.GOVT_FUNDING_MAP?.[s.id]);
+    const isSynced = Boolean(liveData?.liveSynced);
+
+    if (hasSite && hasChecked && (hasFundingSrc || hasEmailSrc)) {
+      return { label: 'Verified', cls: 'verified', reason: 'Official site, source link, and last-checked date recorded.' };
+    }
+    if (hasSite && (hasChecked || hasFundingSrc || hasEmailSrc || hasEmail || hasGovt || isSynced)) {
+      return { label: 'Partially Verified', cls: 'partial', reason: 'Some fields verified; other details or check date need review.' };
+    }
+    return { label: 'Unverified', cls: 'unverified', reason: 'No dated source verification recorded yet.' };
+  }
+  window.getDataConfidence = getDataConfidence;
 
   function resolveContact(s) {
     const contactRec = window.CONTACTS_MAP?.[s.id];
@@ -78,8 +125,141 @@
     return { careerUrl, isCareerPage, hiringEmail, emailKind, isDedicated, ceoName, ceoEmail, lastChecked, emailSourceUrl, fundingSourceUrl, websiteFallback };
   }
 
-  function buildDirectApplyCard(s) {
+  function toggleCompare(id) {
+    if (!id) return;
+    const idx = compareIds.indexOf(id);
+    if (idx >= 0) {
+      compareIds.splice(idx, 1);
+    } else if (compareIds.length >= MAX_COMPARE) {
+      alert(`You can compare up to ${MAX_COMPARE} startups at a time. Remove one first.`);
+      return;
+    } else {
+      compareIds.push(id);
+    }
+    saveCompareIds(compareIds);
+    renderCompareTray();
+    syncCompareButtons();
+  }
+
+  function syncCompareButtons() {
+    document.querySelectorAll('[data-compare-toggle]').forEach((btn) => {
+      const active = compareIds.includes(btn.dataset.compareToggle);
+      btn.classList.toggle('active', active);
+      btn.textContent = active ? '✓ Comparing' : '+ Compare';
+    });
+  }
+
+  function renderCompareTray() {
+    // Prune any removed IDs
+    compareIds = compareIds.filter((id) => Boolean(getStartupById(id)));
+    saveCompareIds(compareIds);
+
+    let tray = document.getElementById('compareTray');
+    if (!tray) {
+      tray = document.createElement('div');
+      tray.id = 'compareTray';
+      tray.className = 'compare-tray hidden';
+      document.body.appendChild(tray);
+    }
+    if (!compareIds.length) {
+      tray.classList.add('hidden');
+      tray.innerHTML = '';
+      return;
+    }
+    tray.classList.remove('hidden');
+    tray.innerHTML = `
+      <span class="ct-label">Compare (${compareIds.length}/${MAX_COMPARE}):</span>
+      <div class="ct-chips">
+        ${compareIds.map((id) => {
+          const st = getStartupById(id);
+          return `<span class="ct-chip">${esc(st?.name || id)} <button type="button" data-ct-remove="${esc(id)}" aria-label="Remove">×</button></span>`;
+        }).join('')}
+      </div>
+      <button type="button" id="ctOpenBtn" class="ct-open-btn">Compare Now</button>
+      <button type="button" id="ctClearBtn" class="ct-clear-btn">Clear</button>
+    `;
+    tray.querySelectorAll('[data-ct-remove]').forEach((b) => {
+      b.addEventListener('click', () => toggleCompare(b.dataset.ctRemove));
+    });
+    document.getElementById('ctOpenBtn')?.addEventListener('click', openCompareModal);
+    document.getElementById('ctClearBtn')?.addEventListener('click', () => {
+      compareIds = [];
+      saveCompareIds(compareIds);
+      renderCompareTray();
+      syncCompareButtons();
+    });
+  }
+
+  function openCompareModal() {
+    const backdrop = document.getElementById('compareBackdrop');
+    const body = document.getElementById('compareBody');
+    if (!backdrop || !body) return;
+    const items = compareIds.map(getStartupById).filter(Boolean);
+    if (!items.length) return;
+
+    const rows = [
+      ['Type', (s) => (s.entityType || 'startup') === 'company' ? 'Deep-Tech Company' : 'Deep-Tech Startup'],
+      ['Sector', (s) => (window.TN_SECTORS || []).find((x) => x.id === s.sector)?.label || s.sector],
+      ['Location', (s) => `${s.city || '—'}, ${s.state || 'Tamil Nadu'}`],
+      ['Founded', (s) => getFoundedYear(s) ? `Est. ${getFoundedYear(s)}` : 'Unverified'],
+      ['Funding Stage', (s) => s.stage || '—'],
+      ['Funding Info', (s) => s.fundingTotal || s.stage || 'Unverified'],
+      ['FY25 Disclosed PAT', (s) => {
+        const pf = window.PROFITABILITY_MAP?.[s.id];
+        return pf ? `${window.formatPatCr ? window.formatPatCr(pf.patCr) : `₹${pf.patCr} Cr`} (${pf.fy})` : 'Not disclosed / Unverified';
+      }],
+      ['Firmware / Embedded', (s) => window.isFirmwareOrg?.(s) ? 'Yes' : 'Not listed'],
+      ['Govt Backing', (s) => {
+        const g = s.govtInfo || window.GOVT_FUNDING_MAP?.[s.id];
+        return g ? `${g.badge} (${(g.agencies || []).join(', ')})` : 'None recorded';
+      }],
+      ['Data Confidence', (s) => getDataConfidence(s).label],
+      ['Last Checked', (s) => {
+        const c = resolveContact(s);
+        return c.lastChecked || 'Not recorded';
+      }],
+      ['Contact / Careers', (s) => {
+        const c = resolveContact(s);
+        const parts = [];
+        if (c.hiringEmail) parts.push(c.hiringEmail);
+        if (c.careerUrl) parts.push(c.isCareerPage ? 'Careers page listed' : 'Official website');
+        return parts.join(' · ') || '—';
+      }],
+    ];
+
+    body.innerHTML = `
+      <div class="cmp-scroll">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              ${items.map((s) => `<th>${esc(s.name)} <button type="button" class="cmp-rm" data-cmp-rm="${esc(s.id)}">Remove</button></th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(([label, fn]) => `
+              <tr>
+                <td class="cmp-lbl">${esc(label)}</td>
+                ${items.map((s) => `<td>${esc(fn(s))}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    body.querySelectorAll('[data-cmp-rm]').forEach((b) => {
+      b.addEventListener('click', () => {
+        toggleCompare(b.dataset.cmpRm);
+        if (!compareIds.length) backdrop.classList.add('hidden');
+        else openCompareModal();
+      });
+    });
+    backdrop.classList.remove('hidden');
+  }
+
+  function buildDirectApplyCard(s, alreadyShownUrls) {
     const c = resolveContact(s);
+    const conf = getDataConfidence(s);
     const subject = encodeURIComponent(`Application / Inquiry — ${s.name}`);
     const mailtoHr = c.hiringEmail ? `mailto:${c.hiringEmail}?subject=${subject}` : '';
     const mailtoCeo = c.ceoEmail ? `mailto:${c.ceoEmail}?subject=${subject}` : '';
@@ -89,10 +269,43 @@
 
     const card = document.createElement('div');
     card.className = 'da-card';
+
+    // Deduplicate source links against links already rendered in .funding-details-card
+    const seen = new Set([...alreadyShownUrls].map(normalizeUrl));
+    const uniqueLinks = [];
+    const pushLink = (url, label) => {
+      if (!url) return;
+      const key = normalizeUrl(url);
+      if (seen.has(key)) return;
+      seen.add(key);
+      uniqueLinks.push(`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`);
+    };
+    pushLink(c.fundingSourceUrl, 'Funding source ↗');
+    pushLink(c.emailSourceUrl, 'Email source ↗');
+    if (!uniqueLinks.length && alreadyShownUrls.size === 0) {
+      pushLink(c.websiteFallback, 'Official site ↗');
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const isFuture = c.lastChecked && /^\d{4}-\d{2}-\d{2}$/.test(c.lastChecked) && c.lastChecked > today;
+    const dateHtml = c.lastChecked
+      ? (isFuture
+          ? `<span class="da-date-flag warn">⚠ Future date flagged: ${esc(c.lastChecked)}</span>`
+          : `<span class="da-date-ok">Last checked: ${esc(c.lastChecked)}</span>`)
+      : `<span class="da-date-flag missing">Last checked: Not recorded (needs review)</span>`;
+
+    const issueTitle = encodeURIComponent(`Data correction: ${s.name} (${s.id})`);
+    const issueBody = encodeURIComponent(`Organization: ${s.name}\nID: ${s.id}\nPage: https://find-your-startup.vercel.app/?startup=${encodeURIComponent(s.id)}\n\nWhat is incorrect?\n\nSource URL (if available):\n`);
+    const reportUrl = `https://github.com/sfstarwin-dotcom/find-your-startup/issues/new?title=${issueTitle}&body=${issueBody}`;
+    const isComparing = compareIds.includes(s.id);
+
     card.innerHTML = `
       <div class="da-head">
         <span class="da-title">Direct Apply</span>
-        ${c.hiringEmail ? `<span class="da-badge ${c.isDedicated ? 'hr' : ''}">${esc(c.isDedicated ? 'HR Email Verified' : 'Email Verified')}</span>` : ''}
+        <div class="da-head-pills">
+          <span class="conf-pill ${conf.cls}" title="${esc(conf.reason)}">${esc(conf.label)}</span>
+          ${c.hiringEmail ? `<span class="da-badge ${c.isDedicated ? 'hr' : ''}">${esc(c.isDedicated ? 'HR Email Verified' : 'Email Listed')}</span>` : ''}
+        </div>
       </div>
       <div class="da-btn-row ${c.careerUrl && c.hiringEmail ? 'two-col' : ''}">
         ${c.careerUrl ? `<a class="da-btn-career" href="${esc(c.careerUrl)}" target="_blank" rel="noopener noreferrer">${careerLabel}</a>` : ''}
@@ -107,30 +320,15 @@
           <button type="button" class="da-copy-btn" data-da-copy="${esc(c.hiringEmail)}">Copy</button>
         </div>
       ` : `<p class="da-no-email">No public HR email published — apply directly on the Careers Page above.</p>`}
-      ${(() => {
-        const today = new Date().toISOString().slice(0, 10);
-        const isFuture = c.lastChecked && /^\d{4}-\d{2}-\d{2}$/.test(c.lastChecked) && c.lastChecked > today;
-        const dateHtml = c.lastChecked
-          ? (isFuture
-              ? `<span class="da-date-flag warn">⚠ Future date flagged: ${esc(c.lastChecked)}</span>`
-              : `<span class="da-date-ok">Last checked: ${esc(c.lastChecked)}</span>`)
-          : `<span class="da-date-flag missing">Last checked: Not recorded (needs review)</span>`;
-        const links = [];
-        if (c.fundingSourceUrl) links.push(`<a href="${esc(c.fundingSourceUrl)}" target="_blank" rel="noopener noreferrer">Funding source ↗</a>`);
-        if (c.emailSourceUrl) links.push(`<a href="${esc(c.emailSourceUrl)}" target="_blank" rel="noopener noreferrer">Email source ↗</a>`);
-        if (!links.length && c.websiteFallback) links.push(`<a href="${esc(c.websiteFallback)}" target="_blank" rel="noopener noreferrer">Official site ↗</a>`);
-        const issueTitle = encodeURIComponent(`Data correction: ${s.name} (${s.id})`);
-        const issueBody = encodeURIComponent(`Organization: ${s.name}\nID: ${s.id}\nPage: https://find-your-startup.vercel.app/?startup=${encodeURIComponent(s.id)}\n\nWhat is incorrect?\n\nSource URL (if available):\n`);
-        const reportUrl = `https://github.com/sfstarwin-dotcom/find-your-startup/issues/new?title=${issueTitle}&body=${issueBody}`;
-        return `<div class="da-verify-row">
-          <div class="da-verify-meta">${dateHtml}</div>
-          ${links.length ? `<div class="da-src-links">${links.join(' · ')}</div>` : ''}
-          <div class="da-report-row">
-            <a class="da-report-btn" href="${esc(reportUrl)}" target="_blank" rel="noopener noreferrer">⚑ Report incorrect information</a>
-            <button type="button" class="da-copy-btn" data-da-copy="${esc(`Data correction request — ${s.name} (${s.id}) | https://find-your-startup.vercel.app/?startup=${s.id}`)}">Copy ID</button>
-          </div>
-        </div>`;
-      })()}
+      <div class="da-verify-row">
+        <div class="da-verify-meta">${dateHtml}</div>
+        ${uniqueLinks.length ? `<div class="da-src-links">${uniqueLinks.join(' · ')}</div>` : ''}
+        <div class="da-report-row">
+          <button type="button" class="da-compare-btn ${isComparing ? 'active' : ''}" data-compare-toggle="${esc(s.id)}">${isComparing ? '✓ Comparing' : '+ Compare'}</button>
+          <a class="da-report-btn" href="${esc(reportUrl)}" target="_blank" rel="noopener noreferrer">⚑ Report incorrect information</a>
+          <button type="button" class="da-copy-btn" data-da-copy="${esc(`Data correction request — ${s.name} (${s.id}) | https://find-your-startup.vercel.app/?startup=${s.id}`)}">Copy ID</button>
+        </div>
+      </div>
       ${(c.ceoName || c.ceoEmail) ? `
         <div class="da-ceo-box">
           <div class="da-ceo-head">
@@ -160,12 +358,12 @@
           btn.textContent = 'Copied';
           setTimeout(() => { btn.textContent = prev; }, 1200);
         };
-        if (navigator.clipboard?.writeText) {
-          navigator.clipboard.writeText(val).then(done, done);
-        } else {
-          done();
-        }
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(val).then(done, done);
+        else done();
       });
+    });
+    card.querySelector('[data-compare-toggle]')?.addEventListener('click', (e) => {
+      toggleCompare(e.currentTarget.dataset.compareToggle);
     });
 
     return card;
@@ -178,20 +376,35 @@
     const titleText = body.querySelector('.drawer-title')?.textContent || '';
     const startup = getStartupByName(titleText);
     const yr = getFoundedYear(startup);
+    const conf = getDataConfidence(startup);
 
-    // Inject verified Founded Year badge cleanly into drawer header & location line
+    // Collect URLs already rendered inside .funding-details-card so we never duplicate links
+    const alreadyShownUrls = new Set();
+    body.querySelectorAll('.funding-details-card a[href], .drawer-actions a[href]').forEach((a) => {
+      const h = safeHttp(a.getAttribute('href'));
+      if (h) alreadyShownUrls.add(h);
+    });
+
+    // Inject Founded Year + Data Confidence pill into drawer header
     const badgeRow = document.getElementById('drawerBadgeRow');
     if (badgeRow) {
       badgeRow.querySelectorAll('.badge').forEach((b) => {
         if (/live roles|careers verified/i.test(b.textContent || '')) b.remove();
       });
-      badgeRow.querySelectorAll('.fys-founded-pill').forEach((el) => el.remove());
+      badgeRow.querySelectorAll('.fys-founded-pill, .conf-pill').forEach((el) => el.remove());
       if (yr) {
         const pill = document.createElement('span');
         pill.className = 'fys-founded-pill';
         pill.textContent = `Est. ${yr}`;
         pill.title = `Founded / incorporated in ${yr}`;
         badgeRow.appendChild(pill);
+      }
+      if (startup) {
+        const cp = document.createElement('span');
+        cp.className = `conf-pill ${conf.cls}`;
+        cp.textContent = conf.label;
+        cp.title = conf.reason;
+        badgeRow.appendChild(cp);
       }
     }
 
@@ -201,23 +414,18 @@
       locEl.textContent = `${locEl.textContent} · Est. ${yr}`;
     }
 
-    // Remove drawer "Build a Project" mini-card
+    // Remove drawer "Build a Project" mini-card & per-startup live roles card
     body.querySelectorAll('.proj-mini-card').forEach((el) => el.remove());
-
-    // Remove per-startup "Verified Live Hiring Roles" / "Live Hiring Board" card
     body.querySelectorAll('.live-roles-card').forEach((el) => el.remove());
 
-    // Replace "Resume-Aware Quick Apply / Best Fit" card with direct Careers Page + HR email card
+    // Replace Quick Apply card with deduplicated Direct Apply + Confidence + Compare + Report card
     const qaCard = body.querySelector('.quick-apply-card');
     if (qaCard) {
-      if (startup) {
-        qaCard.replaceWith(buildDirectApplyCard(startup));
-      } else {
-        qaCard.remove();
-      }
+      if (startup) qaCard.replaceWith(buildDirectApplyCard(startup, alreadyShownUrls));
+      else qaCard.remove();
     }
 
-    // Remove "Verification Source" and "Current Hiring & People They Hire" sections
+    // Remove legacy redundant sections
     body.querySelectorAll('.drawer-section').forEach((sec) => {
       const h4 = sec.querySelector('h4');
       const txt = (h4?.textContent || '').trim();
@@ -226,18 +434,17 @@
       }
     });
 
-    // Remove "Edit Pin" button (since Add/Edit Startup modal is removed)
     const editBtn = body.querySelector('#editBtn');
     if (editBtn) editBtn.remove();
 
-    // Remove duplicate "Official Careers" link in footer actions (now top primary button)
     body.querySelectorAll('.drawer-actions a').forEach((a) => {
       if (/official careers/i.test(a.textContent || '')) a.remove();
     });
 
-    // Clean up obsolete "Edit Pin" hint inside approximate-location note
     body.querySelectorAll('.loc-note').forEach((note) => {
-      note.textContent = 'City verified; exact street address not publicly confirmed.';
+      if (/edit pin/i.test(note.textContent || '')) {
+        note.textContent = 'City verified; exact street address not publicly confirmed.';
+      }
     });
   }
 
@@ -245,34 +452,28 @@
     const list = document.getElementById('startupList');
     if (!list) return;
 
-    // Remove every star button from sidebar cards
-    list.querySelectorAll('.list-star').forEach((el) => el.remove());
-
-    // Append verified `Est. YYYY` tag cleanly inside .list-funding
     const yearsMap = window.FOUNDED_YEARS_MAP || {};
     list.querySelectorAll('.list-card').forEach((card) => {
       const id = card.dataset.id;
       const yr = yearsMap[id];
-      if (!yr) return;
       const fundEl = card.querySelector('.list-funding');
-      if (!fundEl || fundEl.querySelector('.fys-list-year')) return;
-      const tag = document.createElement('span');
-      tag.className = 'fys-list-year';
-      tag.textContent = `Est. ${yr}`;
-      fundEl.appendChild(tag);
+      if (yr && fundEl && !fundEl.querySelector('.fys-list-year')) {
+        const tag = document.createElement('span');
+        tag.className = 'fys-list-year';
+        tag.textContent = `Est. ${yr}`;
+        fundEl.appendChild(tag);
+      }
     });
   }
 
   function scrubGlobal() {
-    ['openSubmitBtn', 'savedFilterBtn', 'drawerSaveBtn'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.setAttribute('aria-hidden', 'true');
-        el.setAttribute('tabindex', '-1');
-        el.classList.remove('active');
-        el.style.display = 'none';
-      }
-    });
+    // Keep Add Startup hidden, while keeping Saved Shortlist (#savedFilterBtn, #drawerSaveBtn) visible!
+    const submitBtn = document.getElementById('openSubmitBtn');
+    if (submitBtn) {
+      submitBtn.setAttribute('aria-hidden', 'true');
+      submitBtn.setAttribute('tabindex', '-1');
+      submitBtn.style.display = 'none';
+    }
     ['modalBackdrop', 'applyBackdrop'].forEach((id) => {
       const modal = document.getElementById(id);
       if (modal) {
@@ -300,34 +501,35 @@
   }
 
   function boot() {
-    // Neutralize the legacy 's' bookmark shortcut cleanly in capture phase
-    document.addEventListener('keydown', (e) => {
-      const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
-      if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 's') {
-        e.stopImmediatePropagation();
-      }
-    }, true);
-
     scrubGlobal();
     scrubDrawer();
     scrubStartupList();
+    renderCompareTray();
+
+    document.getElementById('closeCompareBtn')?.addEventListener('click', () => {
+      document.getElementById('compareBackdrop')?.classList.add('hidden');
+    });
+    document.getElementById('compareBackdrop')?.addEventListener('click', (e) => {
+      if (e.target === document.getElementById('compareBackdrop')) {
+        document.getElementById('compareBackdrop')?.classList.add('hidden');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('compareBackdrop')?.classList.contains('hidden')) {
+        document.getElementById('compareBackdrop')?.classList.add('hidden');
+      }
+    });
 
     const drawerEl = document.getElementById('drawerContent');
-    if (drawerEl) {
-      new MutationObserver(scrubDrawer).observe(drawerEl, { childList: true });
-    }
+    if (drawerEl) new MutationObserver(scrubDrawer).observe(drawerEl, { childList: true });
     const listEl = document.getElementById('startupList');
-    if (listEl) {
-      new MutationObserver(scrubStartupList).observe(listEl, { childList: true });
-    }
+    if (listEl) new MutationObserver(scrubStartupList).observe(listEl, { childList: true });
     window.addEventListener('fys:live-roles-synced', updateHiringBtnCount);
   }
 
   window.updateHiringBtnCount = updateHiringBtnCount;
+  window.CompareTool = { toggle: toggleCompare, open: openCompareModal, getIds: () => [...compareIds] };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();

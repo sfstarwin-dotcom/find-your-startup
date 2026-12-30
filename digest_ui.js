@@ -116,7 +116,9 @@
   function injectGovtFilterButton() {
     const hiringBtn = document.getElementById('hiringToggle');
     if (!hiringBtn || document.getElementById('govtToggleBtn')) return;
-    const totalGovt = Object.keys(window.GOVT_FUNDING_MAP || {}).length;
+    const gmap = window.GOVT_FUNDING_MAP || {};
+    const liveIds = new Set((window.TN_INITIAL_STARTUPS || []).map((s) => s.id));
+    const totalGovt = Object.keys(gmap).filter((id) => liveIds.size === 0 || liveIds.has(id)).length;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'govtToggleBtn';

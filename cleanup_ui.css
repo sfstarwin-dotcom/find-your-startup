@@ -1,12 +1,8 @@
-/* Remove Add Startup button/modal, Resume Fit Check modal, sidebar list header (Export CSV · Reset), Star/Save Shortlist UI, drawer Verification Source, Edit Pin, drawer Project-to-Build card, and per-startup Current Hiring sections */
+/* Remove Add Startup button/modal, Resume Fit Check modal, drawer Verification Source, Edit Pin, drawer Project-to-Build card, and per-startup Current Hiring sections */
 #openSubmitBtn,
 #modalBackdrop,
 #applyBackdrop,
 #editBtn,
-#savedFilterBtn,
-#drawerSaveBtn,
-.list-star,
-.sidebar-list-header,
 .proj-mini-card,
 .live-roles-card,
 .drawer-source-removed,
@@ -428,6 +424,132 @@
   text-decoration: none;
 }
 .da-report-btn:hover { background: #fee2e2; color: #991b1b; }
+.da-head-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.conf-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9.8px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+.conf-pill.verified { background: #dcfce7; color: #166534; border-color: #86efac; }
+.conf-pill.partial { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+.conf-pill.unverified { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+.da-compare-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 10.8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.da-compare-btn:hover { background: #f1f5f9; }
+.da-compare-btn.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.compare-tray {
+  position: fixed;
+  bottom: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 560;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 24px);
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(8px);
+}
+.compare-tray.hidden { display: none; }
+.ct-label { font-size: 11.5px; font-weight: 700; color: #cbd5e1; white-space: nowrap; }
+.ct-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.ct-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+  font-weight: 600;
+}
+.ct-chip button { border: none; background: transparent; color: #f8fafc; cursor: pointer; font-weight: 800; padding: 0 2px; }
+.ct-open-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 11px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ct-open-btn:hover { background: #1d4ed8; }
+.ct-clear-btn {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  padding: 5px 9px;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.compare-card { max-width: 860px; width: calc(100% - 20px); }
+.cmp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cmp-table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 12.2px; }
+.cmp-table th, .cmp-table td { border-bottom: 1px solid #e2e8f0; padding: 9px 10px; text-align: left; vertical-align: top; }
+.cmp-table th { background: #f8fafc; font-weight: 800; color: #0f172a; }
+.cmp-lbl { font-weight: 700; color: #475569; white-space: nowrap; }
+.cmp-rm {
+  margin-left: 6px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hh-legend-note {
+  font-size: 11px;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  line-height: 1.45;
+}
+.clear-all-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.clear-all-pill:hover { background: #0f172a; color: #fff; border-color: #0f172a; }
+.clear-all-pill.hidden { display: none; }
+.startup-list, .drawer-body, .jobs-body, .projects-body { -webkit-overflow-scrolling: touch; }
+@media (max-width: 768px) {
+  .drawer-body { padding-bottom: 92px !important; }
+  .startup-list { padding-bottom: 86px !important; }
+  .compare-tray { bottom: 48px; padding: 7px 10px; gap: 6px; }
+}
 .da-ceo-box {
   padding-top: 8px;
   border-top: 1px dashed #cbd5e1;

@@ -40,6 +40,7 @@
       stage: 'all',
       tier: 'all',
       profit: 'all',
+      hiringStatus: 'all',
       firmwareOnly: false,
       hiringVerifiedOnly: false,
       savedOnly: false,
@@ -82,7 +83,7 @@
   function cacheElements() {
     const ids = [
       'app', 'map', 'searchInput', 'liveCountLabel', 'statePills', 'cityPills', 'sectorPills',
-      'clearFiltersBtn', 'clearSectorBtn', 'stageFilter', 'tierFilter', 'profitFilter', 'firmwareToggle', 'hiringToggle',
+      'clearFiltersBtn', 'clearSectorBtn', 'clearAllFiltersBtn', 'stageFilter', 'tierFilter', 'profitFilter', 'hiringStatusFilter', 'firmwareToggle', 'hiringToggle',
       'surpriseBtn', 'jobsBtn', 'projectsBtn', 'insightsBtn', 'alertsBtn', 'savedFilterBtn', 'savedCountText',
       'jobsBackdrop', 'closeJobsBtn',
       'projectsBackdrop', 'closeProjectsBtn',
@@ -119,11 +120,6 @@
   }
 
   function toggleSaved(id) {
-    if (!window.AuthGate?.getUser?.()) {
-      showToast('Please sign in first to save startups.');
-      window.AuthGate?.showGate?.('Sign in or create an account to save startups.');
-      return;
-    }
     const s = state.startups.find(i => i.id === id);
     if (!s) return;
     if (state.savedIds.has(id)) {
@@ -286,6 +282,15 @@
         }
       }
       if (state.filters.firmwareOnly && !(window.isFirmwareOrg ? window.isFirmwareOrg(s) : false)) return false;
+      if (state.filters.hiringStatus !== 'all') {
+        const ld = window.LIVE_ROLES_MAP?.[s.id];
+        const isSynced = Boolean(ld?.liveSynced && ld?.roles?.length);
+        const hasSnap = Boolean(!isSynced && ld?.roles?.length);
+        if (state.filters.hiringStatus === 'synced' && !isSynced) return false;
+        if (state.filters.hiringStatus === 'snapshot' && !hasSnap) return false;
+        if (state.filters.hiringStatus === 'verified_contact' && !s.hiringVerified) return false;
+        if (state.filters.hiringStatus === 'unverified' && (isSynced || hasSnap || s.hiringVerified)) return false;
+      }
       if (state.filters.hiringVerifiedOnly && !s.hiringVerified) return false;
       if (state.filters.savedOnly && !state.savedIds.has(s.id)) return false;
       if (q) {
@@ -310,7 +315,7 @@
   function hasActiveFilters() {
     const f = state.filters;
     return f.entityType !== 'all' || f.stateName !== 'all' || f.city !== 'all' || f.sector !== 'all' || f.stage !== 'all' ||
-      f.tier !== 'all' || f.profit !== 'all' || f.firmwareOnly || f.hiringVerifiedOnly || f.savedOnly || f.query.trim().length > 0;
+      f.tier !== 'all' || f.profit !== 'all' || f.hiringStatus !== 'all' || f.firmwareOnly || f.hiringVerifiedOnly || f.savedOnly || f.query.trim().length > 0;
   }
 
   /* ========================================================================
@@ -329,6 +334,8 @@
     els.resultCountLabel.textContent = `${filtered.length} ${activeNoun}`;
     els.clearFiltersBtn.classList.toggle('hidden', !hasActiveFilters());
     if (els.clearSectorBtn) els.clearSectorBtn.classList.toggle('hidden', state.filters.sector === 'all');
+    if (els.clearAllFiltersBtn) els.clearAllFiltersBtn.classList.toggle('hidden', !hasActiveFilters());
+    if (els.hiringStatusFilter) els.hiringStatusFilter.value = state.filters.hiringStatus;
     if (els.profitFilter) els.profitFilter.value = state.filters.profit;
     if (els.firmwareToggle) {
       const fwCount = state.startups.filter(s => window.isFirmwareOrg ? window.isFirmwareOrg(s) : false).length;
@@ -452,9 +459,19 @@
         }
         return;
       }
+      if (state.filters.savedOnly && state.savedIds.size === 0) {
+        els.startupList.innerHTML = `<div class="empty-state">
+          <div>Your saved shortlist is empty. Click the ★ icon on any organization card or detail drawer to save it in this browser.</div>
+          <button type="button" id="emptyResetFiltersBtn" class="empty-reset-btn">Browse all organizations</button>
+        </div>`;
+        document.getElementById('emptyResetFiltersBtn')?.addEventListener('click', () => {
+          els.clearFiltersBtn?.click();
+        });
+        return;
+      }
       els.startupList.innerHTML = `<div class="empty-state">
         <div>No organizations match your current search or filters.</div>
-        ${hasActiveFilters() ? `<button type="button" id="emptyResetFiltersBtn" class="empty-reset-btn">Reset all filters</button>` : ''}
+        ${hasActiveFilters() ? `<button type="button" id="emptyResetFiltersBtn" class="empty-reset-btn">Clear all filters</button>` : ''}
       </div>`;
       document.getElementById('emptyResetFiltersBtn')?.addEventListener('click', () => {
         els.clearFiltersBtn?.click();
@@ -1858,6 +1875,12 @@
     if (els.profitFilter) {
       els.profitFilter.addEventListener('change', (e) => { state.filters.profit = e.target.value; renderAll(); });
     }
+    if (els.hiringStatusFilter) {
+      els.hiringStatusFilter.addEventListener('change', (e) => { state.filters.hiringStatus = e.target.value; renderAll(); });
+    }
+    if (els.clearAllFiltersBtn) {
+      els.clearAllFiltersBtn.addEventListener('click', () => els.clearFiltersBtn?.click());
+    }
     if (els.firmwareToggle) {
       els.firmwareToggle.addEventListener('click', () => {
         state.filters.firmwareOnly = !state.filters.firmwareOnly;
@@ -1871,11 +1894,12 @@
     });
 
     els.clearFiltersBtn.addEventListener('click', () => {
-      state.filters = { stateName: 'all', city: 'all', entityType: 'all', sector: 'all', stage: 'all', tier: 'all', profit: 'all', firmwareOnly: false, hiringVerifiedOnly: false, savedOnly: false, query: '' };
+      state.filters = { stateName: 'all', city: 'all', entityType: 'all', sector: 'all', stage: 'all', tier: 'all', profit: 'all', hiringStatus: 'all', firmwareOnly: false, hiringVerifiedOnly: false, savedOnly: false, query: '' };
       els.searchInput.value = '';
       els.stageFilter.value = 'all';
       els.tierFilter.value = 'all';
       if (els.profitFilter) els.profitFilter.value = 'all';
+      if (els.hiringStatusFilter) els.hiringStatusFilter.value = 'all';
       if (els.firmwareToggle) els.firmwareToggle.classList.remove('active');
       els.hiringToggle.classList.remove('active');
       map?.flyTo([13.05, 78.55], 6, { duration: 0.8 });
@@ -2118,12 +2142,20 @@
         state.visitorStats.subscribers = data.count;
         applyVisitorStats(state.visitorStats);
       }
-      if (els.alStatusMsg) {
-        els.alStatusMsg.className = 'al-status ok';
-        els.alStatusMsg.textContent = 'You’re subscribed! We’ll only email you verified deep-tech alerts & updates.';
+      if (data.confirmationRequired) {
+        if (els.alStatusMsg) {
+          els.alStatusMsg.className = 'al-status ok';
+          els.alStatusMsg.textContent = data.message || 'Check your inbox for a confirmation link (valid for 24 hours). You will not receive alerts until you confirm.';
+        }
+        showToast('Check your inbox to confirm hiring alerts.');
+      } else {
+        if (els.alStatusMsg) {
+          els.alStatusMsg.className = 'al-status ok';
+          els.alStatusMsg.textContent = data.message || 'Your hiring alert preferences have been updated.';
+        }
+        showToast('Hiring alert preferences updated!');
+        setTimeout(() => closeAlertsModal(), 1500);
       }
-      showToast('Subscribed to hiring alerts!');
-      setTimeout(() => closeAlertsModal(), 1500);
     } catch (err) {
       if (els.alStatusMsg) {
         els.alStatusMsg.className = 'al-status err';

@@ -87,6 +87,35 @@ export function verifyUnsubscribeToken(token) {
   }
 }
 
+// Separate HMAC namespace & 24-hour expiry for double opt-in confirmation ("confirm:" prefix)
+export const CONFIRM_TTL_MS = 24 * 60 * 60 * 1000;
+
+export function signConfirmToken(email) {
+  const normalized = String(email || '').trim().toLowerCase();
+  const payload = { email: normalized, exp: Date.now() + CONFIRM_TTL_MS };
+  const data = Buffer.from(JSON.stringify(payload), 'utf-8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(`confirm:${data}`).digest('base64url');
+  return `${data}.${sig}`;
+}
+
+export function verifyConfirmToken(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [data, sig] = parts;
+  if (!data || !sig) return null;
+  const expected = crypto.createHmac('sha256', getSessionSecret()).update(`confirm:${data}`).digest('base64url');
+  if (!keysEqual(sig, expected)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(data, 'base64url').toString('utf-8'));
+    const email = String(payload?.email || '').trim().toLowerCase();
+    if (!EMAIL_RE.test(email) || typeof payload?.exp !== 'number' || Date.now() > payload.exp) return null;
+    return email;
+  } catch {
+    return null;
+  }
+}
+
 export function parseCookies(header) {
   const out = {};
   if (!header) return out;

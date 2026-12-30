@@ -63,6 +63,13 @@
     return safeUrl(candidate);
   }
 
+  function getSnapshotAgeDays() {
+    const raw = String(window.LIVE_ROLES_UPDATED || '2026-12-28');
+    const ms = Date.parse(raw);
+    if (!Number.isFinite(ms)) return null;
+    return Math.max(0, Math.floor((Date.now() - ms) / (1000 * 60 * 60 * 24)));
+  }
+
   function formatSyncLabel() {
     if (window.LIVE_ROLES_SYNCED_AT) {
       try {
@@ -79,6 +86,8 @@
     const liveEntries = [];
     const startupIdsWithLive = new Set();
 
+    const snapAgeDays = getSnapshotAgeDays();
+    const isPotentiallyExpired = snapAgeDays !== null && snapAgeDays >= 2;
     startups.forEach(s => {
       const ld = liveMap[s.id];
       if (!ld || !Array.isArray(ld.roles) || !ld.roles.length) return;
@@ -86,7 +95,9 @@
       const contact = getContact(s);
       const boardUrl = getBoardUrl(s, ld);
       const isSynced = Boolean(ld.liveSynced);
-      const updatedLabel = isSynced ? formatSyncLabel() : `Snapshot ${window.LIVE_ROLES_UPDATED || '2026-12-28'}`;
+      const updatedLabel = isSynced
+        ? formatSyncLabel()
+        : `Snapshot ${window.LIVE_ROLES_UPDATED || '2026-12-28'}${snapAgeDays !== null ? ` (${snapAgeDays}d ago)` : ''}`;
       ld.roles.forEach((r, idx) => {
         const fit = resume && window.ResumeApply?.evaluateFit
           ? window.ResumeApply.evaluateFit(resume, s, r)
@@ -105,6 +116,7 @@
           boardUrl: safeUrl(r.url) !== '#' ? safeUrl(r.url) : boardUrl,
           source: ld.source || 'Official website',
           liveSynced: isSynced,
+          potentiallyExpired: !isSynced && isPotentiallyExpired,
           updatedLabel,
           contact,
           fit,
@@ -241,6 +253,11 @@
         <div class="hh-kpi"><span class="hh-kpi-val">${startupIdsWithLive.size}/${startups.length}</span><span class="hh-kpi-lbl">${esc(formatSyncLabel())}</span></div>
       </div>
 
+      <div class="hh-legend-note">
+        <strong>LIVE SYNCED</strong> = fetched directly from the company’s official ATS API on this visit.
+        <strong>SNAPSHOT · POTENTIALLY EXPIRED</strong> = historical listing from ${esc(window.LIVE_ROLES_UPDATED || '2026-12-28')}; verify availability on the source link before applying.
+      </div>
+
       <div class="jb-scope-row">
         <button type="button" class="jb-scope-btn ${ui.scope === 'live' ? 'active' : ''}" data-jb-scope="live">
           <span class="lr-dot"></span> Roles (${ui.jobLoc === 'south' ? southRoleCount : liveEntries.length})
@@ -305,7 +322,7 @@
       </div>
 
       <div class="jb-list">
-        ${visible.length ? visible.map((j, i) => ui.scope === 'live' ? renderLiveCard(j, i) : renderCompanyCard(j, i)).join('') : `<div class="empty-state">No matches. Try switching Role Location to "All Locations" or resetting filters.</div>`}
+        ${visible.length ? visible.map((j, i) => ui.scope === 'live' ? renderLiveCard(j, i) : renderCompanyCard(j, i)).join('') : `<div class="empty-state">No matches for these filters. Try switching Role Location to "All Locations", clearing your search, or clicking Reset. <button type="button" id="jbEmptyResetBtn" class="empty-reset-btn">Clear all Hiring Hub filters</button></div>`}
       </div>
     `;
 
@@ -335,6 +352,9 @@
     document.getElementById('jbDeptSel')?.addEventListener('change', (e) => { ui.dept = e.target.value; render(); });
     document.getElementById('jbEmailKindSel')?.addEventListener('change', (e) => { ui.emailKindFilter = e.target.value; render(); });
     document.getElementById('jbResetBtn')?.addEventListener('click', () => {
+      ui.query = ''; ui.entityType = 'all'; ui.stateName = 'all'; ui.jobLoc = 'south'; ui.sourceKind = 'all'; ui.sector = 'all'; ui.dept = 'all'; ui.emailKindFilter = 'all'; render();
+    });
+    document.getElementById('jbEmptyResetBtn')?.addEventListener('click', () => {
       ui.query = ''; ui.entityType = 'all'; ui.stateName = 'all'; ui.jobLoc = 'south'; ui.sourceKind = 'all'; ui.sector = 'all'; ui.dept = 'all'; ui.emailKindFilter = 'all'; render();
     });
     body.querySelectorAll('[data-jb-chip]').forEach(btn => {
@@ -383,7 +403,7 @@
           <div class="jb-card-top">
             ${j.liveSynced
               ? `<span class="lr-synced-badge">LIVE SYNCED</span>`
-              : `<span class="jb-kind-pill snapshot">SNAPSHOT · UNCONFIRMED</span>`}
+              : `<span class="jb-kind-pill snapshot">${j.potentiallyExpired ? 'SNAPSHOT · POTENTIALLY EXPIRED' : 'SNAPSHOT · UNCONFIRMED'}</span>`}
             <span class="badge" style="background:${sec.soft};color:${sec.color};font-size:10px">${esc(sec.short)}</span>
             ${yr ? `<span class="hh-year-tag">Est. ${yr}</span>` : ''}
             ${gi ? `<span class="govt-badge-pill ${gi.type === 'PSU' ? 'psu' : ''}" title="${esc((gi.agencies || []).join(' · '))}">🏛 ${esc(gi.badge)}</span>` : ''}

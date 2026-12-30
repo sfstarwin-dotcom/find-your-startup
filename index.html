@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="projects_v2.css?v=20261229h" />
   <link rel="stylesheet" href="hiring_hub.css?v=20261229e" />
   <link rel="stylesheet" href="entity_segments.css?v=20261229d" />
-  <link rel="stylesheet" href="cleanup_ui.css?v=20261230f" />
+  <link rel="stylesheet" href="cleanup_ui.css?v=20261230h" />
   <link rel="stylesheet" href="govt_ui.css?v=20261229j" />
 </head>
 <body>
@@ -167,6 +167,13 @@
             Firmware / Embedded
           </button>
         </div>
+        <select id="hiringStatusFilter" class="mini-select" aria-label="Filter by hiring status" style="width:100%">
+          <option value="all">Hiring status: All</option>
+          <option value="synced">Live-Synced ATS Boards</option>
+          <option value="snapshot">Snapshot Listings (unconfirmed)</option>
+          <option value="verified_contact">Verified Portal / Email</option>
+          <option value="unverified">No Verified Hiring Info</option>
+        </select>
         <button type="button" id="hiringToggle" class="toggle-chip full-width">
           <span class="chip-pulse"></span>Official Careers Portal / Email Live
         </button>
@@ -175,6 +182,7 @@
       <div class="sidebar-list-header">
         <span id="resultCountLabel">355 deep-tech</span>
         <div class="list-head-links">
+          <button type="button" id="clearAllFiltersBtn" class="clear-all-pill hidden">Clear all</button>
           <button type="button" id="exportCsvBtn" class="text-link" title="Download current view or shortlist as CSV">Export CSV</button>
           <span class="dot-sep">·</span>
           <button type="button" id="resetDataBtn" class="text-link">Reset</button>
@@ -644,6 +652,22 @@
     </div>
   </div>
 
+  <!-- Up-to-3 Startup Side-by-Side Comparison Modal -->
+  <div id="compareBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal-card compare-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="compareTitle">Compare Organizations (up to 3)</h2>
+          <p class="modal-sub">Side-by-side comparison using only recorded directory fields.</p>
+        </div>
+        <button type="button" id="closeCompareBtn" class="icon-btn" aria-label="Close comparison">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="compareBody"></div>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="data.js?v=20261230c"></script>
   <script src="data_south.js?v=20261230c"></script>
@@ -672,14 +696,14 @@
   <script src="data_projects_v2.js?v=20261229h"></script>
   <script src="data_projects_v3.js?v=20261229h"></script>
   <script src="projects_ui.js?v=20261229h"></script>
-  <script src="jobs_ui.js?v=20261230f"></script>
+  <script src="jobs_ui.js?v=20261230g"></script>
   <script src="resume_apply.js?v=20261228d"></script>
   <script src="auth_ui.js?v=20261230e"></script>
-  <script src="app.js?v=20261230e"></script>
+  <script src="app.js?v=20261230g"></script>
   <script src="space_count.js?v=20261229i"></script>
   <script src="feedback_ui.js?v=20261229b"></script>
-  <script src="cleanup_ui.js?v=20261230f"></script>
-  <script src="digest_ui.js?v=20261229o"></script>
+  <script src="cleanup_ui.js?v=20261230g"></script>
+  <script src="digest_ui.js?v=20261230g"></script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>

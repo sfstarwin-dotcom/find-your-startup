@@ -202,7 +202,7 @@ async function listSubscribers() {
         const obj = await get(b.pathname, { access: 'private', useCache: false });
         if (obj?.statusCode === 200 && obj.stream) {
           const rec = JSON.parse(await new Response(obj.stream).text());
-          if (rec?.email && rec.consent === true) out.push(rec);
+          if (rec?.email && rec.consent === true && rec.confirmed === true) out.push(rec);
         }
       } catch { /* skip unreadable blob */ }
     }
