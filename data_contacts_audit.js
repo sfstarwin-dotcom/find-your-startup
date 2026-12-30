@@ -123,10 +123,6 @@ window.ROLE_FIXES_MAP = {
     roles: 'Bioprinting Eng, 3D Printer Firmware/HW, Mechanical R&D',
     skills: ['Paste Extrusion', 'Bio-3D Printing', 'STM32', 'CAD'],
   },
-  tn2_feromite: {
-    website: 'https://feromite.com',
-    officialDomain: 'feromite.com',
-  },
   tn2_civimastro: {
     website: 'https://civimastro.in',
     officialDomain: 'civimastro.in',

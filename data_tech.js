@@ -58,7 +58,6 @@ window.NEW_TECH_MAP = {
   tospace: 'High-altitude stratospheric latex balloons & lightweight PocketQube release mechanisms',
   akshath: 'Modular radiation-tolerant nanosatellite avionics & optical geospatial payloads (Grahaa)',
   tactovision: 'Electromechanical piezoelectric/solenoid refreshable Braille actuator cells',
-  drobots: 'Automated IoT tethered drone winch (Sky Winch) with tension-feedback motor control',
   prayogik: 'Solid-state thermoelectric generators (TEG) harvesting waste heat into DC power',
   dedroneworld: 'Indigenous drone assembly kits integrating Pixhawk, brushless ESC & telemetry modules',
   oscar: 'MPPT-controlled high-efficiency BLDC solar submersible pumps for off-grid irrigation',

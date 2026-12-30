@@ -1164,7 +1164,7 @@
       state: 'Telangana',
       city: 'Hyderabad',
       area: 'Hyderabad (Giga Corridor: Divitipally & Tirupati, AP)',
-      exactLocation: true,
+      exactLocation: false,
       sector: 'ev',
       stage: 'Public (Listed)',
       fundingTotal: 'Public (NSE: ARE&M)',

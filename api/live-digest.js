@@ -1,5 +1,5 @@
-import crypto from 'node:crypto';
 import { get, list } from '@vercel/blob';
+import { keysEqual, signUnsubscribeToken } from './_session.js';
 
 // Vercel Serverless Function: /api/live-digest
 // 1. GET /api/live-digest?state=...&interest=...
@@ -44,14 +44,6 @@ const INTEREST_KEYWORDS = {
   'Biotech / Quantum / Materials': /bio|cell|tissue|clinical|assay|molecular|quantum|material|lab|pharma|regulatory|qa/i,
   'Student / Fresher / Intern': /intern|trainee|graduate|fresher|associate|junior|engineer i\b/i,
 };
-
-function keysEqual(a, b) {
-  if (!a || !b) return false;
-  const ba = Buffer.from(String(a), 'utf-8');
-  const bb = Buffer.from(String(b), 'utf-8');
-  if (ba.length !== bb.length) return false;
-  return crypto.timingSafeEqual(ba, bb);
-}
 
 function escHtml(v) {
   return String(v ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -165,7 +157,7 @@ function matchRolesForPreference(allRoles, statePref, interest) {
   return { roles: matched.slice(0, 25), totalMatched: matched.length, stateFallback: stateFiltered.length === 0 };
 }
 
-function buildEmailHtml(sub, roles, updatedAt) {
+function buildEmailHtml(sub, roles, updatedAt, unsubUrl) {
   const rows = roles.map((r) => `
     <tr>
       <td style="padding:10px 0;border-bottom:1px solid #e2e8f0">
@@ -192,9 +184,10 @@ function buildEmailHtml(sub, roles, updatedAt) {
       </p>
       <table style="width:100%;border-collapse:collapse">${rows}</table>
       <p style="margin:18px 0 6px;font-size:12px;color:#64748b">
-        Synced live at ${escHtml(updatedAt)} · Explore all 359 deep-tech startups &amp; companies at
+        Synced live at ${escHtml(updatedAt)} · Explore all 355 deep-tech startups &amp; companies at
         <a href="https://find-your-startup.vercel.app" style="color:#1d4ed8">find-your-startup.vercel.app</a>.
       </p>
+      ${unsubUrl ? `<p style="margin:6px 0 0;font-size:11px;color:#64748b">No longer want these alerts? <a href="${escHtml(unsubUrl)}" style="color:#475569;text-decoration:underline">Unsubscribe</a></p>` : ''}
     </div>
   `;
 }
@@ -264,17 +257,33 @@ export default async function handler(req, res) {
       const sent = [];
       const failed = [];
 
+      const siteOrigin = String(process.env.SITE_URL || 'https://find-your-startup.vercel.app').replace(/\/+$/, '');
       for (const sub of subscribers) {
         const { roles } = matchRolesForPreference(allRoles, sub.state, sub.interest);
         if (!roles.length) continue;
+        const unsubToken = signUnsubscribeToken(sub.email);
+        const unsubUrl = `${siteOrigin}/api/unsubscribe?token=${encodeURIComponent(unsubToken)}`;
         const subject = `Find Your Startup: ${roles.length} Live Deep-Tech Jobs (${sub.state || 'South India'})`;
-        const html = buildEmailHtml(sub, roles, updatedAt);
-        const text = roles.map((r) => `${r.title} — ${r.company} (${r.location})${r.govt ? ` [${r.govt}]` : ''}\n${r.url}${r.hiringEmail ? ` | ${r.hiringEmail}` : ''}`).join('\n\n');
+        const html = buildEmailHtml(sub, roles, updatedAt, unsubUrl);
+        const text = [
+          ...roles.map((r) => `${r.title} — ${r.company} (${r.location})${r.govt ? ` [${r.govt}]` : ''}\n${r.url}${r.hiringEmail ? ` | ${r.hiringEmail}` : ''}`),
+          `Unsubscribe: ${unsubUrl}`,
+        ].join('\n\n');
 
         const resp = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ from: fromEmail, to: [sub.email], subject, html, text }),
+          body: JSON.stringify({
+            from: fromEmail,
+            to: [sub.email],
+            subject,
+            html,
+            text,
+            headers: {
+              'List-Unsubscribe': `<${unsubUrl}>`,
+              'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+            },
+          }),
         });
         if (resp.ok) sent.push(sub.email);
         else failed.push({ email: sub.email, status: resp.status, body: await resp.text().catch(() => '') });

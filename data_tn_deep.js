@@ -117,7 +117,7 @@
       state: 'Tamil Nadu',
       city: 'Chennai',
       area: 'Oragadam Industrial Corridor, Kanchipuram',
-      exactLocation: true,
+      exactLocation: false,
       sector: 'semiconductors',
       stage: 'Series C',
       fundingTotal: 'Growth / Pre-IPO Semiconductor Mfg',

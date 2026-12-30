@@ -70,11 +70,6 @@
     "kind": "Official Contact",
     "source": "https://tactovision.com"
   },
-  "drobots": {
-    "email": "support@drobotstech.com",
-    "kind": "Official",
-    "source": "https://drobotstech.com/contact/"
-  },
   "ka_exponent": {
     "email": "hr@exponent.energy",
     "kind": "Careers / HR",
@@ -199,11 +194,6 @@
     "email": "hola@dextrowaredevices.com",
     "kind": "Official",
     "source": "https://dextrowaredevices.com/"
-  },
-  "tn2_feromite": {
-    "email": "info@feromite.com",
-    "kind": "Official Contact",
-    "source": "https://feromite.com"
   },
   "ka2_tonbo": {
     "email": "career@tonboimaging.com",
@@ -575,20 +565,21 @@
   "ka4_alphadesign": "https://www.adtl.co.in/careers"
 };
 
-  window.HIRING_LAST_CHECKED = "2026-12-29";
   window.CONTACTS_MAP = window.CONTACTS_MAP || {};
   window.VERIFIED_EMAIL_MAP = window.VERIFIED_EMAIL_MAP || {};
 
   Object.entries(VERIFIED_EMAILS).forEach(([id, rec]) => {
     if (!rec || !rec.email) return;
-    const checked = rec.lastChecked || window.HIRING_LAST_CHECKED;
-    rec.lastChecked = checked;
+    const checked = rec.lastChecked || "";
     const cur = window.CONTACTS_MAP[id] || { ceo: "", companyEmail: "", companyEmailKind: "", ceoEmail: "" };
     cur.companyEmail = rec.email;
     cur.companyEmailKind = rec.kind || "Official";
-    cur.lastChecked = cur.lastChecked || checked;
+    if (checked && !cur.lastChecked) cur.lastChecked = checked;
     window.CONTACTS_MAP[id] = cur;
-    window.VERIFIED_EMAIL_MAP[id] = { email: rec.email, kind: rec.kind || "Official", lastChecked: checked };
+    const vm = { email: rec.email, kind: rec.kind || "Official" };
+    if (rec.source) vm.source = rec.source;
+    if (checked) vm.lastChecked = checked;
+    window.VERIFIED_EMAIL_MAP[id] = vm;
   });
 
   if (Array.isArray(window.TN_INITIAL_STARTUPS)) {
@@ -598,16 +589,12 @@
         s.applyEmail = em.email;
         s.applyEmailKind = em.kind || "Official";
         s.hiringVerified = true;
-        s.lastChecked = s.lastChecked || em.lastChecked || window.HIRING_LAST_CHECKED;
+        if (em.lastChecked && !s.lastChecked) s.lastChecked = em.lastChecked;
       }
       const cu = VERIFIED_CAREERS[s.id];
       if (cu) {
         s.careers = cu;
         s.hiringVerified = true;
-        s.lastChecked = s.lastChecked || window.HIRING_LAST_CHECKED;
-      }
-      if (s.hiringVerified && !s.lastChecked) {
-        s.lastChecked = window.HIRING_LAST_CHECKED;
       }
     });
   }

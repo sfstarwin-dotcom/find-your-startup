@@ -39,6 +39,8 @@
       sector: 'all',
       stage: 'all',
       tier: 'all',
+      profit: 'all',
+      firmwareOnly: false,
       hiringVerifiedOnly: false,
       savedOnly: false,
       query: '',
@@ -80,7 +82,7 @@
   function cacheElements() {
     const ids = [
       'app', 'map', 'searchInput', 'liveCountLabel', 'statePills', 'cityPills', 'sectorPills',
-      'clearFiltersBtn', 'clearSectorBtn', 'stageFilter', 'tierFilter', 'hiringToggle',
+      'clearFiltersBtn', 'clearSectorBtn', 'stageFilter', 'tierFilter', 'profitFilter', 'firmwareToggle', 'hiringToggle',
       'surpriseBtn', 'jobsBtn', 'projectsBtn', 'insightsBtn', 'alertsBtn', 'savedFilterBtn', 'savedCountText',
       'jobsBackdrop', 'closeJobsBtn',
       'projectsBackdrop', 'closeProjectsBtn',
@@ -160,30 +162,35 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // Hydrate latest verified tech & HR email fields AND append any newly added dataset startups
+          // Drop removed built-in records and refresh canonical fields from window.TN_INITIAL_STARTUPS
+          const freshById = new Map(fresh.map(x => [x.id, x]));
           const seen = new Set();
-          const hydrated = parsed.map(s => {
-            seen.add(s.id);
-            const tech = window.NEW_TECH_MAP?.[s.id];
-            const emailRec = window.VERIFIED_EMAIL_MAP?.[s.id];
-            const invRec = window.INVESTORS_MAP?.[s.id];
-            const roleFix = window.ROLE_FIXES_MAP?.[s.id];
-            const contactRec = window.CONTACTS_MAP?.[s.id];
-            return {
-              ...s,
-              ...(roleFix || {}),
-              newTech: roleFix?.newTech || s.newTech || tech,
-              applyEmail: contactRec?.companyEmail || s.applyEmail || emailRec?.email,
-              applyEmailKind: contactRec?.companyEmailKind || s.applyEmailKind || emailRec?.kind,
-              lastChecked: s.lastChecked || emailRec?.lastChecked || (s.hiringVerified ? (window.HIRING_LAST_CHECKED || '2026-12-29') : ''),
-              ceo: contactRec?.ceo || s.ceo || '',
-              ceoEmail: contactRec?.ceoEmail || s.ceoEmail || '',
-              investors: s.investors || invRec?.investors || '',
-              angels: s.angels || invRec?.angels || '',
-              entityType: fresh.find(x => x.id === s.id)?.entityType || s.entityType || 'startup',
-              entityLabel: fresh.find(x => x.id === s.id)?.entityLabel || s.entityLabel || 'Deep-Tech Startup',
-            };
-          });
+          const hydrated = parsed
+            .filter(s => s && (freshById.has(s.id) || String(s.id || '').startsWith('custom_')))
+            .map(s => {
+              seen.add(s.id);
+              const canonical = freshById.get(s.id);
+              const tech = window.NEW_TECH_MAP?.[s.id];
+              const emailRec = window.VERIFIED_EMAIL_MAP?.[s.id];
+              const invRec = window.INVESTORS_MAP?.[s.id];
+              const roleFix = window.ROLE_FIXES_MAP?.[s.id];
+              const contactRec = window.CONTACTS_MAP?.[s.id];
+              return {
+                ...s,
+                ...(canonical || {}),
+                ...(roleFix || {}),
+                newTech: roleFix?.newTech || canonical?.newTech || s.newTech || tech,
+                applyEmail: contactRec?.companyEmail || canonical?.applyEmail || s.applyEmail || emailRec?.email,
+                applyEmailKind: contactRec?.companyEmailKind || canonical?.applyEmailKind || s.applyEmailKind || emailRec?.kind,
+                lastChecked: canonical?.lastChecked || emailRec?.lastChecked || '',
+                ceo: contactRec?.ceo || canonical?.ceo || s.ceo || '',
+                ceoEmail: contactRec?.ceoEmail || canonical?.ceoEmail || s.ceoEmail || '',
+                investors: canonical?.investors || s.investors || invRec?.investors || '',
+                angels: canonical?.angels || s.angels || invRec?.angels || '',
+                entityType: canonical?.entityType || s.entityType || 'startup',
+                entityLabel: canonical?.entityLabel || s.entityLabel || 'Deep-Tech Startup',
+              };
+            });
           fresh.forEach(s => { if (!seen.has(s.id)) hydrated.push(structuredClone(s)); });
           return hydrated;
         }
@@ -270,11 +277,20 @@
       if (state.filters.sector !== 'all' && s.sector !== state.filters.sector) return false;
       if (state.filters.stage !== 'all' && s.stage !== state.filters.stage) return false;
       if (state.filters.tier !== 'all' && s.tier !== state.filters.tier) return false;
+      if (state.filters.profit !== 'all') {
+        const bucket = window.getProfitBucket ? window.getProfitBucket(s) : 'unverified';
+        if (state.filters.profit === 'profitable') {
+          if (!['1_50', '50_250', '250_1000', '1000_plus'].includes(bucket)) return false;
+        } else if (bucket !== state.filters.profit) {
+          return false;
+        }
+      }
+      if (state.filters.firmwareOnly && !(window.isFirmwareOrg ? window.isFirmwareOrg(s) : false)) return false;
       if (state.filters.hiringVerifiedOnly && !s.hiringVerified) return false;
       if (state.filters.savedOnly && !state.savedIds.has(s.id)) return false;
       if (q) {
         const hay = [
-          s.name, sState, s.city, s.area, s.stage, s.fundingTotal || '', s.tagline,
+          s.name, ...(Array.isArray(s.aliases) ? s.aliases : []), sState, s.city, s.area, s.stage, s.fundingTotal || '', s.tagline,
           s.investors || window.INVESTORS_MAP?.[s.id]?.investors || '',
           s.angels || window.INVESTORS_MAP?.[s.id]?.angels || '',
           s.product || '', s.newTech || '', s.clients || '',
@@ -294,7 +310,7 @@
   function hasActiveFilters() {
     const f = state.filters;
     return f.entityType !== 'all' || f.stateName !== 'all' || f.city !== 'all' || f.sector !== 'all' || f.stage !== 'all' ||
-      f.tier !== 'all' || f.hiringVerifiedOnly || f.savedOnly || f.query.trim().length > 0;
+      f.tier !== 'all' || f.profit !== 'all' || f.firmwareOnly || f.hiringVerifiedOnly || f.savedOnly || f.query.trim().length > 0;
   }
 
   /* ========================================================================
@@ -313,6 +329,12 @@
     els.resultCountLabel.textContent = `${filtered.length} ${activeNoun}`;
     els.clearFiltersBtn.classList.toggle('hidden', !hasActiveFilters());
     if (els.clearSectorBtn) els.clearSectorBtn.classList.toggle('hidden', state.filters.sector === 'all');
+    if (els.profitFilter) els.profitFilter.value = state.filters.profit;
+    if (els.firmwareToggle) {
+      const fwCount = state.startups.filter(s => window.isFirmwareOrg ? window.isFirmwareOrg(s) : false).length;
+      els.firmwareToggle.textContent = `Firmware / Embedded (${fwCount})`;
+      els.firmwareToggle.classList.toggle('active', state.filters.firmwareOnly);
+    }
 
     updateSavedUi();
     renderEntityToggle();
@@ -430,7 +452,13 @@
         }
         return;
       }
-      els.startupList.innerHTML = `<div class="empty-state">No startups match your filters.</div>`;
+      els.startupList.innerHTML = `<div class="empty-state">
+        <div>No organizations match your current search or filters.</div>
+        ${hasActiveFilters() ? `<button type="button" id="emptyResetFiltersBtn" class="empty-reset-btn">Reset all filters</button>` : ''}
+      </div>`;
+      document.getElementById('emptyResetFiltersBtn')?.addEventListener('click', () => {
+        els.clearFiltersBtn?.click();
+      });
       return;
     }
 
@@ -451,7 +479,7 @@
               <span class="stage-pill" style="background:${stStyle.soft};color:${stStyle.text};border:1px solid ${stStyle.color}33">${escapeHtml(stStyle.short)}</span>
             </div>
             <div class="list-meta">${escapeHtml(s.area || s.city)}</div>
-            <div class="list-funding"><span class="list-entity-tag ${(s.entityType || 'startup')}">${(s.entityType || 'startup') === 'company' ? 'Company' : 'Startup'}</span> · ${escapeHtml(s.fundingTotal || s.stage)}</div>
+            <div class="list-funding"><span class="list-entity-tag ${(s.entityType || 'startup')}">${(s.entityType || 'startup') === 'company' ? 'Company' : 'Startup'}</span> · ${escapeHtml(s.fundingTotal || s.stage)}${window.isFirmwareOrg?.(s) ? `<span class="list-fw-tag">FW</span>` : ''}${(() => { const p = window.PROFITABILITY_MAP?.[s.id]; return p && window.formatPatCr ? `<span class="list-pat-tag ${p.patCr < 0 ? 'loss' : ''}">${p.fy} ${escapeHtml(window.formatPatCr(p.patCr))}</span>` : ''; })()}</div>
           </div>
           <button type="button" class="list-star ${isStar ? 'active' : ''}" data-star-id="${s.id}" title="${isStar ? 'Remove from saved' : 'Save to shortlist'}" aria-label="Toggle bookmark">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -824,6 +852,32 @@
         <span class="fb-stage" style="color:${stStyle.text}">${escapeHtml(s.stage)}</span>
         <span class="fb-amt" style="color:${stStyle.text}">${escapeHtml(s.fundingTotal || s.stage)}</span>
       </div>
+      ${s.fundingDetails ? `
+      <div class="funding-details-card">
+        <div class="fd-grid">
+          ${s.fundingDetails.round ? `<div><span class="fd-lbl">Round</span><span class="fd-val">${escapeHtml(s.fundingDetails.round)}</span></div>` : ''}
+          ${s.fundingDetails.amountRaised ? `<div><span class="fd-lbl">Raised</span><span class="fd-val">${escapeHtml(s.fundingDetails.amountRaised)}${s.fundingDetails.year ? ` (${escapeHtml(s.fundingDetails.year)})` : ''}</span></div>` : ''}
+          ${s.fundingDetails.equity ? `<div><span class="fd-lbl">Equity</span><span class="fd-val">${escapeHtml(s.fundingDetails.equity)}</span></div>` : ''}
+          ${s.fundingDetails.debt ? `<div><span class="fd-lbl">Debt</span><span class="fd-val">${escapeHtml(s.fundingDetails.debt)}</span></div>` : ''}
+          ${s.fundingDetails.cumulative ? `<div><span class="fd-lbl">Cumulative</span><span class="fd-val">${escapeHtml(s.fundingDetails.cumulative)}</span></div>` : ''}
+          ${s.fundingDetails.valuation ? `<div><span class="fd-lbl">Valuation (sep.)</span><span class="fd-val">${escapeHtml(s.fundingDetails.valuation)}</span></div>` : ''}
+        </div>
+        ${s.fundingDetails.note ? `<p class="fd-note">${escapeHtml(s.fundingDetails.note)}</p>` : ''}
+        ${s.fundingDetails.sourceUrl ? `<a class="fd-src" href="${sanitizeLink(s.fundingDetails.sourceUrl)}" target="_blank" rel="noopener noreferrer">Funding source ↗</a>` : ''}
+      </div>` : ''}
+      ${s.registeredAddressNote ? `<div class="loc-note">${escapeHtml(s.registeredAddressNote)}</div>` : ''}
+      ${(() => {
+        const pf = window.PROFITABILITY_MAP?.[s.id];
+        if (!pf) return '';
+        const isLoss = pf.status === 'loss' || pf.patCr < 0;
+        return `<div class="profit-card ${isLoss ? 'is-loss' : 'is-profit'}">
+          <div class="pf-row">
+            <span class="pf-lbl">${escapeHtml(pf.fy)} ${isLoss ? 'Disclosed Net Loss' : 'Disclosed Net Profit (PAT)'}</span>
+            <span class="pf-val">${escapeHtml(window.formatPatCr ? window.formatPatCr(pf.patCr) : `₹${pf.patCr} Cr`)}</span>
+          </div>
+          <div class="pf-src">${pf.scope ? `${escapeHtml(pf.scope)} · ` : ''}${escapeHtml(pf.source)}</div>
+        </div>`;
+      })()}
 
       ${(investorChips.length || angelsRaw) ? `
       <div class="investors-card">
@@ -1344,6 +1398,8 @@
      ======================================================================== */
   function openInsightsModal() {
     const total = state.startups.length;
+    const startupCnt = state.startups.filter(s => (s.entityType || 'startup') === 'startup').length;
+    const companyCnt = total - startupCnt;
     const statesSet = new Set(state.startups.map(s => s.state || 'Tamil Nadu'));
     const hiringLive = state.startups.filter(s => s.hiringVerified).length;
     const tierA = state.startups.filter(s => s.tier === 'Tier A').length;
@@ -1387,10 +1443,10 @@
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi-tile"><div class="kpi-val">${total}</div><div class="kpi-label">Verified Startups</div></div>
+        <div class="kpi-tile"><div class="kpi-val">${total}</div><div class="kpi-label">Organizations</div><div class="kpi-sub">${startupCnt} startups · ${companyCnt} companies</div></div>
         <div class="kpi-tile"><div class="kpi-val">${statesSet.size}</div><div class="kpi-label">South States</div></div>
         <div class="kpi-tile"><div class="kpi-val">${tierA}</div><div class="kpi-label">Strong hardware or firmware</div></div>
-        <div class="kpi-tile"><div class="kpi-val">${hiringLive}</div><div class="kpi-label">Careers Live</div></div>
+        <div class="kpi-tile"><div class="kpi-val">${hiringLive}</div><div class="kpi-label">Hiring Flagged</div><div class="kpi-sub">Portal or contact listed</div></div>
       </div>
 
       <div class="ins-panel">
@@ -1799,6 +1855,15 @@
       });
     }
     els.tierFilter.addEventListener('change', (e) => { state.filters.tier = e.target.value; renderAll(); });
+    if (els.profitFilter) {
+      els.profitFilter.addEventListener('change', (e) => { state.filters.profit = e.target.value; renderAll(); });
+    }
+    if (els.firmwareToggle) {
+      els.firmwareToggle.addEventListener('click', () => {
+        state.filters.firmwareOnly = !state.filters.firmwareOnly;
+        renderAll();
+      });
+    }
     els.hiringToggle.addEventListener('click', () => {
       state.filters.hiringVerifiedOnly = !state.filters.hiringVerifiedOnly;
       els.hiringToggle.classList.toggle('active', state.filters.hiringVerifiedOnly);
@@ -1806,10 +1871,12 @@
     });
 
     els.clearFiltersBtn.addEventListener('click', () => {
-      state.filters = { stateName: 'all', city: 'all', entityType: 'all', sector: 'all', stage: 'all', tier: 'all', hiringVerifiedOnly: false, savedOnly: false, query: '' };
+      state.filters = { stateName: 'all', city: 'all', entityType: 'all', sector: 'all', stage: 'all', tier: 'all', profit: 'all', firmwareOnly: false, hiringVerifiedOnly: false, savedOnly: false, query: '' };
       els.searchInput.value = '';
       els.stageFilter.value = 'all';
       els.tierFilter.value = 'all';
+      if (els.profitFilter) els.profitFilter.value = 'all';
+      if (els.firmwareToggle) els.firmwareToggle.classList.remove('active');
       els.hiringToggle.classList.remove('active');
       map?.flyTo([13.05, 78.55], 6, { duration: 0.8 });
       renderAll();
@@ -1992,11 +2059,14 @@
     }
     if (els.alStatusMsg) { els.alStatusMsg.className = 'al-status hidden'; els.alStatusMsg.textContent = ''; }
     if (els.alName && !els.alName.value && user.name) els.alName.value = user.name;
-    if (els.alEmail && !els.alEmail.value && user.email) els.alEmail.value = user.email;
+    if (els.alEmail) {
+      els.alEmail.value = user.email || '';
+      els.alEmail.readOnly = Boolean(user.email);
+      els.alEmail.title = user.email ? 'Uses your signed-in account email' : '';
+    }
     const savedResume = window.ResumeApply?.getStoredResume?.();
     if (savedResume) {
       if (els.alName && !els.alName.value && savedResume.name) els.alName.value = savedResume.name;
-      if (els.alEmail && !els.alEmail.value && savedResume.email) els.alEmail.value = savedResume.email;
     }
     els.alertsBackdrop.classList.remove('hidden');
   }
@@ -2026,10 +2096,10 @@
     try {
       const res = await fetch('/api/subscribe', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: (els.alName?.value || '').trim(),
-          email,
           interest: els.alInterest?.value || '',
           state: els.alState?.value || 'All South India',
           consent: true,
@@ -2037,7 +2107,13 @@
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Could not save your signup right now.');
+      if (!res.ok) {
+        if (res.status === 401) {
+          showToast('Please sign in first to subscribe to hiring alerts.');
+          window.AuthGate?.showGate?.('Your session expired. Please sign in to subscribe to hiring alerts.');
+        }
+        throw new Error(data.error || 'Could not save your signup right now.');
+      }
       if (typeof data.count === 'number') {
         state.visitorStats.subscribers = data.count;
         applyVisitorStats(state.visitorStats);

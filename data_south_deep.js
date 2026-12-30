@@ -724,7 +724,7 @@
       state: 'Kerala',
       city: 'Palakkad',
       area: 'Nemmara, Palakkad (Maker Village ecosystem)',
-      exactLocation: true,
+      exactLocation: false,
       sector: 'iiot',
       stage: 'Pre-Seed / Grant',
       fundingTotal: 'Pre-Seed / KSUM & Maker Village',

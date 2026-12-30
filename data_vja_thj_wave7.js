@@ -195,7 +195,7 @@
       state: 'Tamil Nadu',
       city: 'Thanjavur',
       area: 'Thiruvaiyaru, Thanjavur – 613003 (SASTRA University ecosystem)',
-      exactLocation: true,
+      exactLocation: false,
       sector: 'robotics',
       stage: 'Pre-Seed / Grant',
       fundingTotal: 'Digital India RISC-V Winner · Est. 2025',

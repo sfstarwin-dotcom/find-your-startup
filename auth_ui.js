@@ -41,8 +41,8 @@
     const sub = el('authSub');
     if (sub) {
       sub.textContent = isSignup
-        ? 'Create your free account to explore 246 deep-tech startups + 113 companies across South India.'
-        : 'Sign in to access 246 deep-tech startups + 113 companies, live hiring hub, direct careers pages & verified HR emails.';
+        ? 'Create your free account to explore 242 deep-tech startups + 113 companies across South India.'
+        : 'Sign in to access 242 deep-tech startups + 113 companies, live hiring hub, direct careers pages & verified HR emails.';
     }
     setStatus('');
   }
@@ -165,6 +165,64 @@
     }
   }
 
+  function setAcctStatus(msg, kind = 'err') {
+    const box = el('acctStatusMsg');
+    if (!box) return;
+    if (!msg) {
+      box.className = 'al-status hidden';
+      box.textContent = '';
+      return;
+    }
+    box.className = `al-status ${kind === 'ok' ? 'ok' : 'err'}`;
+    box.textContent = msg;
+  }
+
+  function openAccountModal() {
+    if (!auth.user) return;
+    const modal = el('accountBackdrop');
+    if (!modal) return;
+    if (el('acctNameVal')) el('acctNameVal').textContent = auth.user.name || '—';
+    if (el('acctEmailVal')) el('acctEmailVal').textContent = auth.user.email || '—';
+    if (el('acctRoleVal')) el('acctRoleVal').textContent = auth.user.role || '—';
+    if (el('acctStateVal')) el('acctStateVal').textContent = auth.user.state || 'All South India';
+    el('acctDeleteConfirm')?.classList.add('hidden');
+    setAcctStatus('');
+    modal.classList.remove('hidden');
+  }
+
+  function closeAccountModal() {
+    el('accountBackdrop')?.classList.add('hidden');
+    el('acctDeleteConfirm')?.classList.add('hidden');
+    setAcctStatus('');
+  }
+
+  async function deleteAccount() {
+    const yesBtn = el('acctDeleteYesBtn');
+    const prev = yesBtn ? yesBtn.textContent : '';
+    if (yesBtn) { yesBtn.disabled = true; yesBtn.textContent = 'Deleting...'; }
+    setAcctStatus('');
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setAcctStatus(data.error || 'Could not delete account right now.');
+        return;
+      }
+      auth.user = null;
+      updateUserBadge();
+      applyMode('signin');
+      closeAccountModal();
+      auth.showToast('Your account, subscription, and login history were deleted.');
+    } catch {
+      setAcctStatus('Could not reach server. Please try again.');
+    } finally {
+      if (yesBtn) { yesBtn.disabled = false; yesBtn.textContent = prev; }
+    }
+  }
+
   async function logout() {
     try {
       await fetch('/api/auth', {
@@ -177,6 +235,7 @@
     auth.user = null;
     updateUserBadge();
     applyMode('signin');
+    closeAccountModal();
     auth.showToast('Signed out');
   }
 
@@ -198,16 +257,26 @@
       if (e.key === 'Escape' && !el('authGate')?.classList.contains('hidden')) {
         hideGate();
       }
+      if (e.key === 'Escape' && !el('accountBackdrop')?.classList.contains('hidden')) {
+        closeAccountModal();
+      }
     });
     el('authTabSignIn')?.addEventListener('click', () => applyMode('signin'));
     el('authTabSignUp')?.addEventListener('click', () => applyMode('signup'));
     el('authForm')?.addEventListener('submit', handleSubmit);
-    el('userAccountChip')?.addEventListener('click', () => {
-      if (!auth.user) return;
-      if (confirm(`Signed in as ${auth.user.name || auth.user.email} (${auth.user.email}).\n\nSign out?`)) {
-        logout();
-      }
+    el('userAccountChip')?.addEventListener('click', openAccountModal);
+    el('closeAccountBtn')?.addEventListener('click', closeAccountModal);
+    el('accountBackdrop')?.addEventListener('click', (e) => {
+      if (e.target === el('accountBackdrop')) closeAccountModal();
     });
+    el('acctSignOutBtn')?.addEventListener('click', logout);
+    el('acctDeleteBtn')?.addEventListener('click', () => {
+      el('acctDeleteConfirm')?.classList.remove('hidden');
+    });
+    el('acctDeleteNoBtn')?.addEventListener('click', () => {
+      el('acctDeleteConfirm')?.classList.add('hidden');
+    });
+    el('acctDeleteYesBtn')?.addEventListener('click', deleteAccount);
 
     checkSession();
   }

@@ -1,11 +1,13 @@
 /* ==========================================================================
-   Verified Physical AI & Robotics Expansion — Wave 8 (+9)
+   Verified Physical AI & Robotics Expansion — Wave 8 (+8 net after dedupe)
    Source audit: Inc42 Datalabs "India's AI Uprising: Physical AI & Robotics
    Report 2026" infographic — South India pure deep-tech startups NOT yet
    present on Find Your Startup.
-   - Added (+9): ANSCER Robotics, Accio Robotics, Integra Robotics, Nosh
-     (Euphotic Labs), Invento Robotics (Mitra Robot), Control One AI, Pace
-     Robotics, Humyn Labs (all Bengaluru, KA) + iHub Robotics (Kochi, KL).
+   - Added (+8): ANSCER Robotics, Accio Robotics, Integra Robotics, Euphotic
+     Labs (Nosh), Control One AI, Pace Robotics, Humyn Labs (all Bengaluru, KA)
+     + iHub Robotics (Kochi, KL).
+   - Merged duplicate: Invento Robotics (Mitra Robot) merged into canonical
+     record sm_invento in data_startupmap.js.
    - Already present (7): CynLr, Mowito, Genrobotics, Minus Zero, XMachines,
      Niqo Robotics, Ati Motors.
    - Excluded (applied food kiosk): Epicure Robotics (smoothie vending kiosk).
@@ -14,10 +16,9 @@
      Alphadroid (Noida), Ottonomy.IO (Noida/US), GreyOrange (Gurugram),
      Addverb (Noida), Miko (Mumbai), Armatrix (Thane/Mumbai).
    - Unverified entity: ProLiving (Bionic Prosthesis).
-   Total dataset: 350 + 9 = 359 pure deep-tech entries (246 startups + 113 companies).
    ========================================================================== */
 (function () {
-  const CHECKED_DATE = '2026-12-30';
+  const CHECKED_DATE = '2026-12-29';
 
   const WAVE8 = [
     {
@@ -29,7 +30,14 @@
       exactLocation: true,
       sector: 'robotics',
       stage: 'Series A',
-      fundingTotal: '$7.1M–$7.9M Series A',
+      fundingTotal: '₹45 Cr Series A (ET Manufacturing)',
+      fundingDetails: {
+        round: 'Series A',
+        amountRaised: '₹45 Cr',
+        currency: 'INR',
+        note: 'ET Manufacturing reports ₹45 Cr (~$5.4M); Inc42 reports a different USD equivalent. Cumulative funding unverified.',
+        sourceUrl: 'https://manufacturing.economictimes.indiatimes.com/news/hi-tech/anscer-robotics-raises-5-4-million-in-series-a-led-by-ian-alpha-fund/131229847',
+      },
       tier: 'Tier A',
       lat: 12.8145,
       lng: 77.6835,
@@ -49,7 +57,7 @@
       hiringChannel: 'info@anscer.com / career.anscer.com',
       hiringVerified: true,
       lastChecked: CHECKED_DATE,
-      source: 'anscer.com, Tracxn & ZaubaCorp (Bommasandra, Bengaluru)',
+      source: 'ET Manufacturing, anscer.com & Inc42 (Bommasandra, Bengaluru)',
       newTech: 'Hybrid LiDAR-vision AMR autonomy with interoperable multi-agent factory fleet orchestration',
     },
     {
@@ -58,17 +66,25 @@
       state: 'Karnataka',
       city: 'Bengaluru',
       area: '385, 1st Floor, 28th Main Rd, Sector 1, HSR Layout, Bengaluru 560102',
+      registeredAddressNote: 'Company terms list a Chennai registered office; operating HQ reported in Bengaluru (VIT blog / site).',
       exactLocation: true,
       sector: 'robotics',
       stage: 'Seed',
-      fundingTotal: '$2.3M Seed',
+      fundingTotal: '$1.8M Pre-Series A (cumulative unverified)',
+      fundingDetails: {
+        round: 'Pre-Series A',
+        amountRaised: '$1.8M',
+        currency: 'USD',
+        note: 'Company announcement states $1.8M Pre-Series A. Earlier cumulative $2.3M figure unverified.',
+        sourceUrl: 'https://acciorobotics.com/fundingannouncement',
+      },
       tier: 'Tier A',
       lat: 12.9116,
       lng: 77.6475,
       founded: 2019,
       ceo: 'Pranav Srinivasan',
-      investors: '100X.VC · Roots Ventures · Angel Scions',
-      angels: 'Uday Sodhi & angel syndicates',
+      investors: 'BIG Capital · Unisync Angels · Roots Ventures · 100X.VC · Angel Scions',
+      angels: 'Daniel Fitzgerald · Anuj Bihani · Uday Sodhi & angel syndicates',
       tagline: 'Full-stack warehouse robotics startup (Illuminify Technologies) building autonomous goods-to-person mobile picking robots & ASRS.',
       product: 'AccioPick autonomous mobile picking robots, high-density tote ASRS & warehouse orchestration software',
       clients: '3PL logistics, e-commerce & dark-store fulfillment operators',
@@ -80,7 +96,7 @@
       hiringChannel: 'acciorobotics.com / Wellfound / Instahyre',
       hiringVerified: false,
       lastChecked: CHECKED_DATE,
-      source: 'acciorobotics.com, Tracxn & Wellfound (HSR Layout, Bengaluru)',
+      source: 'acciorobotics.com/fundingannouncement, acciorobotics.com/terms-conditions & VIT blog',
       newTech: 'Compact autonomous goods-to-person mobile picking & rack-climbing ASRS robotics',
     },
     {
@@ -88,11 +104,18 @@
       name: 'Integra Robotics',
       state: 'Karnataka',
       city: 'Bengaluru',
-      area: 'No. 8, 34/4, 3rd Cross Rd, Veerannapalya, Bengaluru 560045',
+      area: 'No. 8, 34/4, 3rd Cross Rd, Veerannapalya, Bengaluru 560045 (separate R&D address on official site)',
       exactLocation: true,
       sector: 'robotics',
-      stage: 'Series A',
-      fundingTotal: '$2.2M+ Pre-Series A',
+      stage: 'Seed',
+      fundingTotal: '$1.12M Pre-Series A (Series A planned/unverified)',
+      fundingDetails: {
+        round: 'Pre-Series A',
+        amountRaised: '$1.12M',
+        currency: 'USD',
+        note: 'SME Futures reports $1.12M Pre-Series A and a planned Series A. Previously tagged Series A / $2.2M+ removed pending verified later round.',
+        sourceUrl: 'https://smefutures.com/integra-robotics-wants-to-make-automation-more-accessible-to-indian-manufacturers/',
+      },
       tier: 'Tier A',
       lat: 13.0405,
       lng: 77.6202,
@@ -112,19 +135,28 @@
       hiringChannel: 'info@integrarobotics.in / integrarobotics.in',
       hiringVerified: true,
       lastChecked: CHECKED_DATE,
-      source: 'integrarobotics.in & Economic Times (Veerannapalya / Basaveshwar Nagar, Bengaluru)',
+      source: 'integrarobotics.in/company & SME Futures',
       newTech: 'Multi-domain rugged cobots, teleoperated robotic manipulators & subsea/defence UGVs',
     },
     {
       id: 'w8_ka_nosh',
-      name: 'Nosh (Euphotic Labs)',
+      name: 'Euphotic Labs',
+      aliases: ['Nosh', 'Nosh Robot', 'Nosh One'],
       state: 'Karnataka',
       city: 'Bengaluru',
       area: '526, 3rd Floor, BEML Layout 6th Stage, Thubarahalli, Bengaluru 560066',
       exactLocation: true,
       sector: 'robotics',
-      stage: 'Seed',
-      fundingTotal: '$2.3M Seed',
+      stage: 'Pre-Seed / Grant',
+      fundingTotal: '$1M Pre-Seed (2022; cumulative unverified)',
+      fundingDetails: {
+        round: 'Pre-Seed',
+        amountRaised: '$1M',
+        currency: 'USD',
+        year: 2022,
+        note: 'YourStory (Nov 2022) reports $1M Pre-Seed. Earlier cumulative $2.3M figure unverified.',
+        sourceUrl: 'https://yourstory.com/2022/11/robotics-startup-nosh-raises-preseed-round-bits-spark',
+      },
       tier: 'Tier A',
       lat: 12.9570,
       lng: 77.7170,
@@ -144,40 +176,8 @@
       hiringChannel: 'yatin@euphotic.io / letsnosh.io / Wellfound',
       hiringVerified: true,
       lastChecked: CHECKED_DATE,
-      source: 'letsnosh.io, ZaubaCorp & Tracxn (Thubarahalli, Bengaluru)',
+      source: 'NITI Aayog Frontier Tech, YourStory (Nov 2022) & letsnosh.io',
       newTech: 'Closed-loop vision-guided cooking robot with real-time thermal, moisture & stirring control',
-    },
-    {
-      id: 'w8_ka_mitra',
-      name: 'Invento Robotics (Mitra Robot)',
-      state: 'Karnataka',
-      city: 'Bengaluru',
-      area: '#279, 2nd Floor, 5th Main Rd, Sector 6, HSR Layout, Bengaluru 560102',
-      exactLocation: true,
-      sector: 'robotics',
-      stage: 'Seed',
-      fundingTotal: '$1.3M Seed',
-      tier: 'Tier A',
-      lat: 12.9142,
-      lng: 77.6328,
-      founded: 2016,
-      ceo: 'Balaji Viswanathan',
-      investors: 'Windrose Capital · ITI Growth Opportunities Fund · Chiripal Group · Baldota Group',
-      tagline: 'Humanoid & conversational service robotics pioneer behind Mitra Robot (Mitra AI) deployed across hospitals, airports, banks & events.',
-      product: 'Mitra & Mitri autonomous service humanoid robots with SLAM navigation, voice AI & telepresence',
-      clients: 'Hospitals, banks, airports & enterprise hospitality venues globally',
-      roles: 'ROS/Navigation Engineer, Embedded Systems, Conversational AI/NLP, Mechanical Design, Field Robotics',
-      skills: ['ROS', 'SLAM', 'Speech AI', 'Embedded Linux', 'Humanoid Mechatronics'],
-      website: 'https://mitrarobot.com',
-      careers: 'https://mitrarobot.com',
-      applyEmail: 'sales@mitrarobot.com',
-      applyEmailKind: 'Official Contact',
-      officialDomain: 'mitrarobot.com',
-      hiringChannel: 'sales@mitrarobot.com / mitrarobot.com',
-      hiringVerified: true,
-      lastChecked: CHECKED_DATE,
-      source: 'mitrarobot.com & Tracxn (HSR Layout, Bengaluru)',
-      newTech: 'Autonomous multimodal humanoid robots combining SLAM mobility with conversational AI',
     },
     {
       id: 'w8_ka_controlone',
@@ -188,11 +188,19 @@
       exactLocation: true,
       sector: 'robotics',
       stage: 'Pre-Seed / Grant',
-      fundingTotal: '$350K Pre-Seed',
+      fundingTotal: '$350K Pre-Seed (unverified)',
+      fundingDetails: {
+        round: 'Pre-Seed',
+        amountRaised: '$350K (unverified)',
+        currency: 'USD',
+        note: 'Founding year (2023) and $350K figure pending independent source verification; Jigani address and contact@controlone.ai confirmed on official site.',
+        sourceUrl: 'https://www.controlone.ai/',
+      },
       tier: 'Tier A',
       lat: 12.7858,
       lng: 77.6392,
       founded: 2023,
+      foundedUnverified: true,
       ceo: 'Santhana Krishnan Pranavan',
       investors: 'Angel-backed (Tesla/Amazon/Walmart/Mercedes supply-chain execs)',
       angels: 'Kunal Shah (CRED) · Chaitanya R. (Wakefit) · Amit Singh',
@@ -209,7 +217,7 @@
       hiringChannel: 'contact@controlone.ai / controlone.ai',
       hiringVerified: true,
       lastChecked: CHECKED_DATE,
-      source: 'controlone.ai, Inc42 & Tracxn (Jigani, Bengaluru)',
+      source: 'controlone.ai (address & contact verified; funding/year pending)',
       newTech: 'Vision-first physical AI autonomy kits turning legacy forklifts into self-driving warehouse agents',
     },
     {
@@ -221,7 +229,14 @@
       exactLocation: true,
       sector: 'robotics',
       stage: 'Seed',
-      fundingTotal: 'Seed (Pidilite 19.5% stake)',
+      fundingTotal: 'Seed (Pidilite 19.5% stake, 2021; current unverified)',
+      fundingDetails: {
+        round: 'Seed',
+        amountRaised: 'Undisclosed (Pidilite 19.5% stake)',
+        year: 2021,
+        note: 'Historical 2021 TOI report confirms Pidilite 19.5% seed stake; recheck current ownership.',
+        sourceUrl: 'https://timesofindia.indiatimes.com/pace-robotics-raises-seed-funding-from-pidilite/articleshow/88405361.cms',
+      },
       tier: 'Tier A',
       lat: 12.9065,
       lng: 77.5858,
@@ -241,7 +256,7 @@
       hiringChannel: 'info@pacerobotics.net / pacerobotics.net',
       hiringVerified: true,
       lastChecked: CHECKED_DATE,
-      source: 'pacerobotics.net, Business Standard & Tracxn (JP Nagar, Bengaluru)',
+      source: 'Times of India (2021 Pidilite seed) & pacerobotics.net',
       newTech: 'Autonomous mobile manipulator for high-speed indoor wall painting, putty & plastering',
     },
     {
@@ -253,7 +268,17 @@
       exactLocation: true,
       sector: 'ai',
       stage: 'Series A',
-      fundingTotal: '$47M Series A ($26M eq + $21M debt)',
+      fundingTotal: '$47M Series A ($26M equity + $21M venture debt)',
+      fundingDetails: {
+        round: 'Series A',
+        amountRaised: '$47M total',
+        equity: '$26M',
+        debt: '$21M',
+        currency: 'USD',
+        year: 2026,
+        note: 'Official announcement confirms $26M equity led by Accel and $21M venture debt led by Lighthouse Canton.',
+        sourceUrl: 'https://humynlabs.ai/blog/humyn-labs-raises-usd-47m-in-series-a',
+      },
       tier: 'Software',
       lat: 12.9784,
       lng: 77.6408,
@@ -271,7 +296,7 @@
       hiringChannel: 'humynlabs.ai / Instahyre',
       hiringVerified: true,
       lastChecked: CHECKED_DATE,
-      source: 'TechCrunch, Business Standard & Tracxn (Indiranagar, Bengaluru)',
+      source: 'humynlabs.ai/blog/humyn-labs-raises-usd-47m-in-series-a (Indiranagar, Bengaluru)',
       newTech: 'Proprietary egocentric capture hardware & verified multimodal datasets for Physical AI / VLA training',
     },
     {
@@ -282,14 +307,23 @@
       area: 'iHub Tech Park, Marottichuvadu–Thoppil Rd, Edappally, Kochi 682024',
       exactLocation: true,
       sector: 'robotics',
-      stage: 'Seed',
-      fundingTotal: '₹4.3 Cr (~$490K) Pre-Seed / Seed',
+      stage: 'Pre-Seed / Grant',
+      fundingTotal: '₹4.3 Cr Pre-Seed (March 2025, ET Manufacturing)',
+      fundingDetails: {
+        round: 'Pre-Seed',
+        amountRaised: '₹4.3 Cr',
+        currency: 'INR',
+        year: 2025,
+        date: '2025-03',
+        note: 'ET Manufacturing (March 2025) reports ₹4.3 Cr (~$520K) pre-seed round from US-based investors to open Kerala humanoid robotics facility.',
+        sourceUrl: 'https://manufacturing.economictimes.indiatimes.com/news/hi-tech/ihub-robotics-to-open-humanoid-robotics-plant-in-kerala-raises-rs-4-3-cr-in-pre-seed-funding/119210473',
+      },
       tier: 'Tier A',
       lat: 10.0261,
       lng: 76.3083,
       founded: 2022,
       ceo: 'Athil Krishna',
-      investors: 'Private Angel & Early-Stage Seed Investors',
+      investors: 'US-based angel / early-stage pre-seed investors',
       tagline: 'Kerala humanoid robotics startup designing indigenous humanoid & semi-humanoid platforms for hospitality, healthcare & industrial workflows.',
       product: 'Tara service humanoid & Daksha/Karna industrial humanoid robotics platforms',
       clients: 'Enterprises, hospitality venues, events & R&D institutions in India & Middle East',
@@ -303,7 +337,7 @@
       hiringChannel: 'info@ihubrobotics.com / ihubrobotics.com',
       hiringVerified: true,
       lastChecked: CHECKED_DATE,
-      source: 'ihubrobotics.com, PitchBook & Tracxn (Edappally, Kochi)',
+      source: 'ihubrobotics.com/about & ET Manufacturing (2025)',
       newTech: 'Indigenous humanoid & semi-humanoid actuators, embedded motion control & conversational AI',
     },
   ];
@@ -349,7 +383,7 @@
     }
   });
 
-  // Verified govt/public research incubator backing (Nosh: DST/MSME/ARTPARK/SINE; Pace: SINE IIT-B/IIMA Ventures)
+  // Verified govt/public research incubator backing (Euphotic Labs / Nosh: DST/MSME/ARTPARK/SINE; Pace: SINE IIT-B/IIMA Ventures)
   window.GOVT_FUNDING_MAP.w8_ka_nosh = {
     type: 'Central Scheme',
     badge: 'Govt Backed',

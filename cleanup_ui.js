@@ -62,15 +62,20 @@
     const raw = `${contactRec?.companyEmail || ''} ${s.applyEmail || ''} ${emailRec?.email || ''} ${s.careers || ''} ${s.hiringChannel || ''}`;
     const emailMatch = raw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
     const hiringEmail = contactRec?.companyEmail || s.applyEmail || emailRec?.email || (emailMatch ? emailMatch[0] : '');
-    const emailKind = contactRec?.companyEmailKind || s.applyEmailKind || emailRec?.kind || (hiringEmail ? 'Official Contact' : '');
-    const isDedicated = /career|hr|job|talent|join|people|hiring|recruit|resume|humancapital/i.test(
-      `${emailKind} ${hiringEmail.split('@')[0] || ''}`
+    const rawKind = contactRec?.companyEmailKind || s.applyEmailKind || emailRec?.kind || (hiringEmail ? 'Official Contact' : '');
+    const localPart = (hiringEmail.split('@')[0] || '').toLowerCase();
+    const isSalesOrSupport = /^(sales|support|marketing|enquiries|enquiry|info|hello|contact|admin|business|care|team|communications?)$/.test(localPart);
+    const isDedicated = !isSalesOrSupport && /career|hr|job|talent|join|people|hiring|recruit|resume|humancapital/i.test(
+      `${rawKind} ${localPart}`
     );
+    const emailKind = isDedicated ? (rawKind || 'Careers / HR') : (localPart === 'sales' ? 'Official Contact (Sales)' : rawKind);
 
     const ceoName = s.ceo || contactRec?.ceo || '';
     const ceoEmail = s.ceoEmail || contactRec?.ceoEmail || '';
-    const lastChecked = s.lastChecked || contactRec?.lastChecked || emailRec?.lastChecked || ((hiringEmail || s.hiringVerified) ? (window.HIRING_LAST_CHECKED || '2026-12-29') : '');
-    return { careerUrl, isCareerPage, hiringEmail, emailKind, isDedicated, ceoName, ceoEmail, lastChecked };
+    const lastChecked = s.lastChecked || contactRec?.lastChecked || emailRec?.lastChecked || '';
+    const emailSourceUrl = safeHttp(emailRec?.source);
+    const fundingSourceUrl = safeHttp(s.fundingDetails?.sourceUrl);
+    return { careerUrl, isCareerPage, hiringEmail, emailKind, isDedicated, ceoName, ceoEmail, lastChecked, emailSourceUrl, fundingSourceUrl, websiteFallback };
   }
 
   function buildDirectApplyCard(s) {
@@ -79,8 +84,8 @@
     const mailtoHr = c.hiringEmail ? `mailto:${c.hiringEmail}?subject=${subject}` : '';
     const mailtoCeo = c.ceoEmail ? `mailto:${c.ceoEmail}?subject=${subject}` : '';
     const careerLabel = c.isCareerPage ? 'Careers Page ↗' : 'Official Website ↗';
-    const emailBtnLabel = c.isDedicated ? 'Email HR ✉' : 'Email Hiring ✉';
-    const emailFieldLabel = c.isDedicated ? 'Hiring / HR Email' : 'Official Contact Email';
+    const emailBtnLabel = c.isDedicated ? 'Email HR ✉' : 'Email Contact ✉';
+    const emailFieldLabel = c.isDedicated ? 'Hiring / HR Email' : (c.emailKind || 'Official Contact Email');
 
     const card = document.createElement('div');
     card.className = 'da-card';
@@ -102,7 +107,30 @@
           <button type="button" class="da-copy-btn" data-da-copy="${esc(c.hiringEmail)}">Copy</button>
         </div>
       ` : `<p class="da-no-email">No public HR email published — apply directly on the Careers Page above.</p>`}
-      ${c.lastChecked ? `<div class="da-last-checked">Last checked: ${esc(c.lastChecked)}</div>` : ''}
+      ${(() => {
+        const today = new Date().toISOString().slice(0, 10);
+        const isFuture = c.lastChecked && /^\d{4}-\d{2}-\d{2}$/.test(c.lastChecked) && c.lastChecked > today;
+        const dateHtml = c.lastChecked
+          ? (isFuture
+              ? `<span class="da-date-flag warn">⚠ Future date flagged: ${esc(c.lastChecked)}</span>`
+              : `<span class="da-date-ok">Last checked: ${esc(c.lastChecked)}</span>`)
+          : `<span class="da-date-flag missing">Last checked: Not recorded (needs review)</span>`;
+        const links = [];
+        if (c.fundingSourceUrl) links.push(`<a href="${esc(c.fundingSourceUrl)}" target="_blank" rel="noopener noreferrer">Funding source ↗</a>`);
+        if (c.emailSourceUrl) links.push(`<a href="${esc(c.emailSourceUrl)}" target="_blank" rel="noopener noreferrer">Email source ↗</a>`);
+        if (!links.length && c.websiteFallback) links.push(`<a href="${esc(c.websiteFallback)}" target="_blank" rel="noopener noreferrer">Official site ↗</a>`);
+        const issueTitle = encodeURIComponent(`Data correction: ${s.name} (${s.id})`);
+        const issueBody = encodeURIComponent(`Organization: ${s.name}\nID: ${s.id}\nPage: https://find-your-startup.vercel.app/?startup=${encodeURIComponent(s.id)}\n\nWhat is incorrect?\n\nSource URL (if available):\n`);
+        const reportUrl = `https://github.com/sfstarwin-dotcom/find-your-startup/issues/new?title=${issueTitle}&body=${issueBody}`;
+        return `<div class="da-verify-row">
+          <div class="da-verify-meta">${dateHtml}</div>
+          ${links.length ? `<div class="da-src-links">${links.join(' · ')}</div>` : ''}
+          <div class="da-report-row">
+            <a class="da-report-btn" href="${esc(reportUrl)}" target="_blank" rel="noopener noreferrer">⚑ Report incorrect information</a>
+            <button type="button" class="da-copy-btn" data-da-copy="${esc(`Data correction request — ${s.name} (${s.id}) | https://find-your-startup.vercel.app/?startup=${s.id}`)}">Copy ID</button>
+          </div>
+        </div>`;
+      })()}
       ${(c.ceoName || c.ceoEmail) ? `
         <div class="da-ceo-box">
           <div class="da-ceo-head">

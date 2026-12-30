@@ -108,12 +108,6 @@
       agencies: ['TANSEED 8.0 (StartupTN)'],
       details: 'Awarded StartupTN TANSEED 8.0 grant (Govt of Tamil Nadu, up to ₹15L ceiling).',
     },
-    drobots: {
-      type: 'State Scheme',
-      badge: 'Govt Funded',
-      agencies: ['TANSEED 8.0 (StartupTN)'],
-      details: 'Awarded StartupTN TANSEED 8.0 grant (Govt of Tamil Nadu, up to ₹15L ceiling).',
-    },
     prayogik: {
       type: 'State Scheme',
       badge: 'Govt Funded',

@@ -99,20 +99,7 @@ window.SOUTH_MORE_STARTUPS = [
     officialDomain: 'fabforge.space', hiringChannel: 'Official site: fabforge.space',
     hiringVerified: false, source: 'Coimbatore hardware ecosystem / StartupMap TN',
   },
-  {
-    id: 'tn2_feromite', name: 'Feromite', state: 'Tamil Nadu', city: 'Coimbatore',
-    area: 'Kumaraguru Tech Hub, Saravanampatti', exactLocation: true, sector: 'ev',
-    stage: 'Pre-Seed / Grant', fundingTotal: 'Incubated (KCT)', tier: 'Tier A', lat: 11.0778, lng: 76.9896,
-    tagline: 'High-discharge smart BMS & energy systems for drones, robots & power tools.',
-    product: 'Intelligent Battery Management Platforms (BMS)',
-    newTech: 'High-C-rate active-balancing smart BMS engineered for autonomous drones & robotics',
-    clients: 'Drone & robotics hardware teams (TN)',
-    roles: 'BMS Firmware, Power Electronics, Analog PCB',
-    skills: ['BMS', 'CAN/SMBus', 'STM32', 'Power Electronics'],
-    website: 'https://startupmap.in', careers: 'https://startupmap.in',
-    officialDomain: 'startupmap.in', hiringChannel: 'Kumaraguru / Coimbatore incubator',
-    hiringVerified: false, source: 'Kumaraguru ecosystem / StartupMap TN',
-  },
+  // Removed tn2_feromite (Feromite): third-party tracker (Tracxn) estimates ~3 employees (<=5 threshold).
   {
     id: 'tn2_civimastro', name: 'CiviMastro Technologies', state: 'Tamil Nadu', city: 'Coimbatore',
     area: 'Coimbatore Industrial Corridor', exactLocation: false, sector: 'iiot',
@@ -271,7 +258,7 @@ window.SOUTH_MORE_STARTUPS = [
   },
   {
     id: 'ka2_c2i', name: 'C2i Semiconductors', state: 'Karnataka', city: 'Bengaluru',
-    area: 'Bengaluru Semiconductor Corridor', exactLocation: true, sector: 'semiconductors',
+    area: 'Bengaluru Semiconductor Corridor', exactLocation: false, sector: 'semiconductors',
     stage: 'Acquired', fundingTotal: 'Acquired (Infineon)', tier: 'Tier A', lat: 12.9480, lng: 77.6850,
     tagline: 'Smart power-management ICs (PMICs) & power stages for AI data centers.',
     product: 'High-Efficiency AI Server Power Delivery ICs',

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Find Your Startup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.65;
+      padding: 32px 16px 64px;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1d4ed8;
+      text-decoration: none;
+      margin-bottom: 16px;
+    }
+    .back:hover { text-decoration: underline; }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    .updated { margin: 0 0 24px; font-size: 13px; color: #64748b; }
+    h2 { margin: 24px 0 8px; font-size: 16px; color: #0f172a; }
+    p, li { font-size: 14px; color: #334155; }
+    ul { margin: 6px 0 12px; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #0f172a;
+    }
+    .note {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #334155;
+      margin-top: 20px;
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 22px 18px; }
+      h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" href="/">← Back to Find Your Startup</a>
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated: 30 December 2026</p>
+
+    <p>
+      <strong>Find Your Startup</strong> lets you browse the South India deep-tech directory without creating an account.
+      This page explains only the data that the site’s actual code collects, stores, and shares.
+    </p>
+
+    <h2>1. Optional account data (stored on server)</h2>
+    <p>If you choose to create an account via <code>/api/auth</code>, we store the following in private Vercel Blob storage:</p>
+    <ul>
+      <li>Your full name, email address, selected role/interest, and preferred state.</li>
+      <li>A salted <code>scrypt</code> password hash (never your plaintext password).</li>
+      <li>Account metadata: creation timestamp, last login timestamp, and login count.</li>
+      <li>A login-event record for each sign-up and sign-in containing the action (<code>signup</code> or <code>login</code>), name, email, role, state, timestamp, and browser user-agent string (truncated to 180 characters).</li>
+    </ul>
+
+    <h2>2. Hiring alert subscriptions (stored on server)</h2>
+    <p>Subscribing to hiring alerts via <code>/api/subscribe</code> requires being signed in and checking the consent box. We take your email address directly from your verified session (not from the form body) and store:</p>
+    <ul>
+      <li>Your name, account email, role/interest preference, preferred state, consent status (<code>true</code>), subscription timestamp, and your anonymous browser visitor ID (if provided).</li>
+      <li>We do not sell, publish, or share subscriber lists with third parties.</li>
+      <li>Every digest email sent through <code>/api/live-digest</code> includes a signed unsubscribe link and one-click <code>List-Unsubscribe</code> header. Opening the link shows a confirmation button; confirming deletes your subscription record.</li>
+    </ul>
+
+    <h2>3. Anonymous visit counts &amp; rate limiting (stored on server)</h2>
+    <ul>
+      <li><strong>Visit analytics (<code>/api/visitors</code>):</strong> Stores an aggregate total visit counter and a SHA-256 hash of a random browser-generated visitor ID so unique visits can be counted without storing raw IP addresses or personal details.</li>
+      <li><strong>Abuse protection (rate limiting):</strong> For sign-up, login, and subscribe requests, the server stores a SHA-256 hash of the request IP combined with the endpoint name, request count, and time window start inside private Vercel Blob storage. Raw IP addresses are not stored by our application code.</li>
+    </ul>
+
+    <h2>4. Cookies</h2>
+    <p>When you sign in, we set one first-party cookie named <code>fys_session</code>:</p>
+    <ul>
+      <li>It is an HMAC-signed, <code>HttpOnly</code>, <code>SameSite=Lax</code> cookie (<code>Secure</code> on HTTPS) that keeps you signed in for up to 30 days.</li>
+      <li>We do not set advertising or cross-site tracking cookies.</li>
+    </ul>
+
+    <h2>5. Data kept only in your browser</h2>
+    <p>The following items stay in your browser’s <code>localStorage</code> or <code>sessionStorage</code> and are not uploaded to our database:</p>
+    <ul>
+      <li>Cached directory copy and any custom entries you add locally.</li>
+      <li>Saved shortlist IDs and project-lab checklist progress.</li>
+      <li>An anonymous random visitor ID and a per-session flag preventing double-counting in the same tab.</li>
+      <li>Optional resume text or details if you use the local resume-fit helper (stored locally in your browser up to 24 KB, never uploaded to our server).</li>
+    </ul>
+
+    <h2>6. Third-party services</h2>
+    <p>The site relies on the following external services when you load or use it:</p>
+    <ul>
+      <li><strong>Vercel</strong> (hosting, serverless functions, private Blob storage, and Vercel Web Analytics script).</li>
+      <li><strong>Esri / ArcGIS World Imagery</strong> (satellite map tiles) and <strong>Leaflet / Google Fonts</strong> (map library and typography loaded from CDNs).</li>
+      <li><strong>Resend</strong> (used only when the site owner enables automated email delivery for consented hiring-alert subscribers).</li>
+      <li><strong>External startup career pages &amp; ATS boards:</strong> Links to company websites, ATS job feeds (Ashby, Workable, Keka, Tonbo), and <code>mailto:</code> addresses take you outside this site under those organizations’ own policies.</li>
+    </ul>
+
+    <h2>7. Your choices: unsubscribe &amp; account deletion</h2>
+    <ul>
+      <li><strong>Unsubscribe:</strong> Use the unsubscribe link in any digest email (or your email client’s one-click unsubscribe button).</li>
+      <li><strong>Delete your account:</strong> While signed in, click your name chip in the top bar and choose <strong>Delete my account</strong>. After you confirm in the page, <code>/api/auth</code> deletes your user record, hiring-alert subscription, and login-event records for your session email, and clears your session cookie.</li>
+      <li><strong>Clear browser-only data:</strong> You can clear site storage in your browser settings at any time to remove locally saved resume text, cached data, shortlist items, and the random visitor ID.</li>
+    </ul>
+
+    <div class="note">
+      <strong>Contact:</strong> For privacy questions or data requests, email <strong>[YOUR_CONTACT_EMAIL@EXAMPLE.COM]</strong>.
+    </div>
+  </main>
+</body>
+</html>

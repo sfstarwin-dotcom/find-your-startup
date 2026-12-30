@@ -1,139 +1,23 @@
 import crypto from 'node:crypto';
-import { get, list, put } from '@vercel/blob';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const COOKIE_NAME = 'fys_session';
-const SESSION_TTL_SEC = 60 * 60 * 24 * 30; // 30 days
-
-async function readJsonBody(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') {
-    try { return JSON.parse(req.body); } catch { return {}; }
-  }
-  const chunks = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const raw = Buffer.concat(chunks).toString('utf-8').trim();
-  if (!raw) return {};
-  try { return JSON.parse(raw); } catch { return {}; }
-}
-
-function getSessionSecret() {
-  const secret = process.env.AUTH_SESSION_SECRET;
-  if (!secret) throw new Error('Set AUTH_SESSION_SECRET in Vercel');
-  return secret;
-}
-
-function getClientIp(req) {
-  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return fwd || String(req.headers['x-real-ip'] || '').trim() || req.socket?.remoteAddress || 'unknown';
-}
-
-// Shared rate limiter via Vercel Blob (works across serverless instances; hashes IPs so no raw IPs are stored)
-async function checkRateLimit(bucket, req, maxAttempts = 10, windowMs = 10 * 60 * 1000) {
-  const ipHash = crypto.createHash('sha256').update(`rl:${bucket}:${getClientIp(req)}`).digest('hex').slice(0, 20);
-  const path = `ratelimit/${bucket}_${ipHash}.json`;
-  const now = Date.now();
-  try {
-    let rec = null;
-    try {
-      const obj = await get(path, { access: 'private', useCache: false });
-      if (obj?.statusCode === 200 && obj.stream) {
-        rec = JSON.parse(await new Response(obj.stream).text());
-      }
-    } catch { /* first request in window */ }
-
-    if (!rec || typeof rec.windowStart !== 'number' || now - rec.windowStart >= windowMs) {
-      rec = { count: 1, windowStart: now };
-    } else {
-      rec = { count: (Number(rec.count) || 0) + 1, windowStart: rec.windowStart };
-    }
-
-    await put(path, JSON.stringify(rec), {
-      access: 'private',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: 'application/json',
-    });
-
-    if (rec.count > maxAttempts) {
-      const retryAfterSec = Math.max(1, Math.ceil((rec.windowStart + windowMs - now) / 1000));
-      return { allowed: false, retryAfterSec };
-    }
-    return { allowed: true, retryAfterSec: 0 };
-  } catch (err) {
-    console.error('Rate limit check error:', err);
-    return { allowed: true, retryAfterSec: 0 };
-  }
-}
-
-function keysEqual(a, b) {
-  if (!a || !b) return false;
-  const ba = Buffer.from(String(a), 'utf-8');
-  const bb = Buffer.from(String(b), 'utf-8');
-  if (ba.length !== bb.length) return false;
-  return crypto.timingSafeEqual(ba, bb);
-}
-
-function emailKey(email) {
-  return crypto.createHash('sha256').update(String(email).toLowerCase()).digest('hex').slice(0, 24);
-}
+import { del, get, put } from '@vercel/blob';
+import {
+  EMAIL_RE,
+  SESSION_TTL_SEC,
+  checkRateLimit,
+  clearSessionCookie,
+  csvCell,
+  emailKey,
+  getSessionFromRequest,
+  keysEqual,
+  listAllBlobs,
+  readJsonBody,
+  setSessionCookie,
+  signToken,
+  subscriberKey,
+} from './_session.js';
 
 function hashPassword(password, saltHex) {
   return crypto.scryptSync(String(password), Buffer.from(saltHex, 'hex'), 64).toString('hex');
-}
-
-function signToken(payload) {
-  const data = Buffer.from(JSON.stringify(payload), 'utf-8').toString('base64url');
-  const sig = crypto.createHmac('sha256', getSessionSecret()).update(data).digest('base64url');
-  return `${data}.${sig}`;
-}
-
-function verifyToken(token) {
-  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
-  const [data, sig] = token.split('.');
-  if (!data || !sig) return null;
-  const expected = crypto.createHmac('sha256', getSessionSecret()).update(data).digest('base64url');
-  if (!keysEqual(sig, expected)) return null;
-  try {
-    const payload = JSON.parse(Buffer.from(data, 'base64url').toString('utf-8'));
-    if (!payload?.email || !payload?.exp || Date.now() > payload.exp) return null;
-    return payload;
-  } catch {
-    return null;
-  }
-}
-
-function parseCookies(header) {
-  const out = {};
-  if (!header) return out;
-  for (const part of String(header).split(';')) {
-    const idx = part.indexOf('=');
-    if (idx === -1) continue;
-    const k = part.slice(0, idx).trim();
-    const v = part.slice(idx + 1).trim();
-    try { out[k] = decodeURIComponent(v); } catch { /* ignore bad cookie */ }
-  }
-  return out;
-}
-
-function setSessionCookie(req, res, token) {
-  const isHttps = req.headers['x-forwarded-proto'] === 'https' || req.headers.host?.endsWith('.vercel.app');
-  const parts = [
-    `${COOKIE_NAME}=${encodeURIComponent(token)}`,
-    'Path=/',
-    'HttpOnly',
-    'SameSite=Lax',
-    `Max-Age=${SESSION_TTL_SEC}`,
-  ];
-  if (isHttps) parts.push('Secure');
-  res.setHeader('Set-Cookie', parts.join('; '));
-}
-
-function clearSessionCookie(req, res) {
-  const isHttps = req.headers['x-forwarded-proto'] === 'https' || req.headers.host?.endsWith('.vercel.app');
-  const parts = [`${COOKIE_NAME}=`, 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=0'];
-  if (isHttps) parts.push('Secure');
-  res.setHeader('Set-Cookie', parts.join('; '));
 }
 
 function safeUser(u) {
@@ -191,27 +75,63 @@ async function recordLoginEvent(user, action, req) {
   );
 }
 
-async function listAllBlobs(prefix) {
-  const out = [];
-  let cursor;
-  do {
-    const page = await list({ prefix, limit: 1000, cursor });
-    out.push(...page.blobs);
-    cursor = page.hasMore ? page.cursor : undefined;
-  } while (cursor);
-  return out;
-}
+async function deleteAccountData(email) {
+  const normalized = String(email || '').trim().toLowerCase();
+  const uPath = `users/${emailKey(normalized)}.json`;
+  const sPath = `subscribers/${subscriberKey(normalized)}.json`;
+  const loginHash = emailKey(normalized).slice(0, 10);
 
-function csvCell(v) {
-  let s = String(v ?? '');
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // stop Excel/Sheets running it as a formula
-  return `"${s.replace(/"/g, '""')}"`;
+  let removedUser = 0;
+  let removedSubs = 0;
+  let removedLogins = 0;
+
+  try {
+    await del(uPath);
+    removedUser = 1;
+  } catch { /* user blob may already be absent */ }
+
+  try {
+    await del(sPath);
+    removedSubs = 1;
+  } catch { /* subscription may not exist */ }
+
+  // Remove all login events belonging strictly to this session email
+  const loginBlobs = await listAllBlobs('logins/');
+  const matchingPaths = [];
+  for (const b of loginBlobs) {
+    if (!b.pathname.includes(`_${loginHash}_`)) continue;
+    try {
+      const obj = await get(b.pathname, { access: 'private', useCache: false });
+      if (obj?.statusCode === 200 && obj.stream) {
+        const rec = JSON.parse(await new Response(obj.stream).text());
+        if (String(rec?.email || '').trim().toLowerCase() === normalized) {
+          matchingPaths.push(b.pathname);
+        }
+      }
+    } catch { /* skip unreadable blob */ }
+  }
+  if (matchingPaths.length) {
+    await del(matchingPaths);
+    removedLogins = matchingPaths.length;
+  }
+
+  return { user: removedUser, subscriptions: removedSubs, logins: removedLogins };
 }
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
   try {
+    if (req.method === 'DELETE') {
+      const session = getSessionFromRequest(req);
+      if (!session?.email) {
+        return res.status(401).json({ error: 'Please sign in to delete your account.' });
+      }
+      const removed = await deleteAccountData(session.email);
+      clearSessionCookie(req, res);
+      return res.status(200).json({ ok: true, deleted: true, authenticated: false, removed });
+    }
+
     if (req.method === 'GET') {
       // Owner-only export of registered users or login history (NEVER returns password hashes or salts)
       const exportType = String(req.query?.export || '').toLowerCase();
@@ -252,8 +172,7 @@ export default async function handler(req, res) {
       }
 
       // Check current session cookie
-      const cookies = parseCookies(req.headers.cookie);
-      const payload = verifyToken(cookies[COOKIE_NAME]);
+      const payload = getSessionFromRequest(req);
       if (!payload) {
         return res.status(200).json({ ok: true, authenticated: false });
       }
@@ -276,6 +195,16 @@ export default async function handler(req, res) {
       if (action === 'logout') {
         clearSessionCookie(req, res);
         return res.status(200).json({ ok: true, authenticated: false });
+      }
+
+      if (action === 'delete') {
+        const session = getSessionFromRequest(req);
+        if (!session?.email) {
+          return res.status(401).json({ error: 'Please sign in to delete your account.' });
+        }
+        const removed = await deleteAccountData(session.email);
+        clearSessionCookie(req, res);
+        return res.status(200).json({ ok: true, deleted: true, authenticated: false, removed });
       }
 
       const email = String(body.email || '').trim().toLowerCase().slice(0, 140);

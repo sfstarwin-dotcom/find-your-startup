@@ -242,10 +242,6 @@ window.INVESTORS_MAP = {
     investors: 'TANSEED 8.0 (StartupTN, Govt of Tamil Nadu)',
     angels: ''
   },
-  drobots: {
-    investors: 'TANSEED 8.0 (StartupTN, Govt of Tamil Nadu)',
-    angels: ''
-  },
   prayogik: {
     investors: 'Tamil Nadu Space Tech Fund (StartupTN / TIDCO grant)',
     angels: ''
@@ -532,10 +528,6 @@ window.INVESTORS_MAP = {
   },
   tn2_fabforge: {
     investors: 'Incubated / grant-backed (Coimbatore)',
-    angels: ''
-  },
-  tn2_feromite: {
-    investors: 'Incubated at KCT / Forge ecosystem (undisclosed)',
     angels: ''
   },
   tn2_civimastro: {

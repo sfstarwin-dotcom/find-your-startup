@@ -1,115 +1,49 @@
-import crypto from 'node:crypto';
-import { get, list, put } from '@vercel/blob';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-async function readJsonBody(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') {
-    try { return JSON.parse(req.body); } catch { return {}; }
-  }
-  const chunks = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const raw = Buffer.concat(chunks).toString('utf-8').trim();
-  if (!raw) return {};
-  try { return JSON.parse(raw); } catch { return {}; }
-}
-
-function keysEqual(provided, expected) {
-  if (!provided || !expected) return false;
-  const a = Buffer.from(String(provided), 'utf-8');
-  const b = Buffer.from(String(expected), 'utf-8');
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
-
-async function listAllBlobs(prefix) {
-  const out = [];
-  let cursor;
-  do {
-    const page = await list({ prefix, limit: 1000, cursor });
-    out.push(...page.blobs);
-    cursor = page.hasMore ? page.cursor : undefined;
-  } while (cursor);
-  return out;
-}
-
-function csvCell(v) {
-  let s = String(v ?? '');
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // stop Excel/Sheets running it as a formula
-  return `"${s.replace(/"/g, '""')}"`;
-}
-
-function getClientIp(req) {
-  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return fwd || String(req.headers['x-real-ip'] || '').trim() || req.socket?.remoteAddress || 'unknown';
-}
-
-// Shared rate limiter via Vercel Blob (works across serverless instances; hashes IPs so no raw IPs are stored)
-async function checkRateLimit(bucket, req, maxAttempts = 10, windowMs = 10 * 60 * 1000) {
-  const ipHash = crypto.createHash('sha256').update(`rl:${bucket}:${getClientIp(req)}`).digest('hex').slice(0, 20);
-  const path = `ratelimit/${bucket}_${ipHash}.json`;
-  const now = Date.now();
-  try {
-    let rec = null;
-    try {
-      const obj = await get(path, { access: 'private', useCache: false });
-      if (obj?.statusCode === 200 && obj.stream) {
-        rec = JSON.parse(await new Response(obj.stream).text());
-      }
-    } catch { /* first request in window */ }
-
-    if (!rec || typeof rec.windowStart !== 'number' || now - rec.windowStart >= windowMs) {
-      rec = { count: 1, windowStart: now };
-    } else {
-      rec = { count: (Number(rec.count) || 0) + 1, windowStart: rec.windowStart };
-    }
-
-    await put(path, JSON.stringify(rec), {
-      access: 'private',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: 'application/json',
-    });
-
-    if (rec.count > maxAttempts) {
-      const retryAfterSec = Math.max(1, Math.ceil((rec.windowStart + windowMs - now) / 1000));
-      return { allowed: false, retryAfterSec };
-    }
-    return { allowed: true, retryAfterSec: 0 };
-  } catch (err) {
-    console.error('Rate limit check error:', err);
-    return { allowed: true, retryAfterSec: 0 };
-  }
-}
+import { get, put } from '@vercel/blob';
+import {
+  EMAIL_RE,
+  checkRateLimit,
+  csvCell,
+  getSessionFromRequest,
+  keysEqual,
+  listAllBlobs,
+  readJsonBody,
+  subscriberKey,
+} from './_session.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
   try {
-    // Public opt-in signup (explicit consent required)
+    // Authenticated opt-in signup (requires valid session cookie; uses session email ONLY)
     if (req.method === 'POST') {
+      const session = getSessionFromRequest(req);
+      if (!session?.email) {
+        return res.status(401).json({ error: 'Please sign in first to subscribe to hiring alerts.' });
+      }
+
       const rl = await checkRateLimit('subscribe', req, 10, 10 * 60 * 1000);
       if (!rl.allowed) {
         res.setHeader('Retry-After', String(rl.retryAfterSec));
         return res.status(429).json({ error: 'Too many subscription attempts. Please try again in a few minutes.' });
       }
+
       const body = await readJsonBody(req);
-      const email = String(body.email || '').trim().toLowerCase().slice(0, 140);
-      const name = String(body.name || '').trim().slice(0, 80);
+      // Strictly ignore any email sent in the request body — take it from the verified session only
+      const email = String(session.email).trim().toLowerCase().slice(0, 140);
+      const name = String(body.name || session.name || '').trim().slice(0, 80);
       const interest = String(body.interest || '').trim().slice(0, 80);
       const statePref = String(body.state || 'All South India').trim().slice(0, 50);
       const vid = String(body.vid || '').trim().slice(0, 80);
       const consent = body.consent === true;
 
       if (!EMAIL_RE.test(email)) {
-        return res.status(400).json({ error: 'Please enter a valid email address.' });
+        return res.status(401).json({ error: 'Invalid session email.' });
       }
       if (!consent) {
         return res.status(400).json({ error: 'Please check the consent box to subscribe.' });
       }
 
-      const emailHash = crypto.createHash('sha256').update(email).digest('hex').slice(0, 20);
+      const emailHash = subscriberKey(email);
       const record = {
         name,
         email,
@@ -127,7 +61,7 @@ export default async function handler(req, res) {
       );
 
       const all = await listAllBlobs('subscribers/');
-      return res.status(200).json({ ok: true, count: all.length });
+      return res.status(200).json({ ok: true, count: all.length, email });
     }
 
     // Protected owner export ONLY (requires ADMIN_EXPORT_KEY)
