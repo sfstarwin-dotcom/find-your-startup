@@ -523,7 +523,7 @@
   "kl_roshai": "https://www.rosh.ai/careers#open-positions",
   "kl_bagmo": "https://www.bagmo.in/careers",
   "tn2_jidoka": "https://www.jidoka-tech.ai/careers",
-  "tn2_vividobots": "https://vividobots.com/careers",
+  "tn2_vividobots": "https://vividobots.com",
   "tn2_refroid": "https://www.refroid.com/careers",
   "ka2_tonbo": "https://tonboimaging.com/main/careers/india/",
   "ka2_astrome": "https://astrome.co/career/",

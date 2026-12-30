@@ -543,11 +543,100 @@
     }
   }
 
+  function countActiveMoreFilters() {
+    let count = 0;
+    ['stageFilter', 'tierFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.value !== 'all') count += 1;
+    });
+    ['firmwareToggle', 'hiringToggle', 'govtToggleBtn'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.classList.contains('active')) count += 1;
+    });
+    return count;
+  }
+
+  function syncMoreFiltersUi() {
+    const count = countActiveMoreFilters();
+    const badge = document.getElementById('moreFiltersBadge');
+    const clearBtn = document.getElementById('moreFiltersClearBtn');
+    const details = document.getElementById('moreFiltersDetails');
+    if (badge) {
+      badge.textContent = String(count);
+      badge.classList.toggle('hidden', count === 0);
+    }
+    if (clearBtn) {
+      clearBtn.classList.toggle('hidden', count === 0);
+    }
+    if (details) {
+      details.classList.toggle('has-active', count > 0);
+    }
+  }
+
+  function wireMoreFilters() {
+    const clearBtn = document.getElementById('moreFiltersClearBtn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        ['stageFilter', 'tierFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && el.value !== 'all') {
+            el.value = 'all';
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+        ['firmwareToggle', 'hiringToggle'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && el.classList.contains('active')) el.click();
+        });
+        window.resetGovtFilter?.();
+        syncMoreFiltersUi();
+      });
+    }
+
+    ['stageFilter', 'tierFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', () => queueMicrotask(syncMoreFiltersUi));
+    });
+    ['firmwareToggle', 'hiringToggle', 'clearFiltersBtn', 'clearAllFiltersBtn', 'resetDataBtn'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', () => queueMicrotask(syncMoreFiltersUi));
+    });
+    document.getElementById('stageLegend')?.addEventListener('click', () => queueMicrotask(syncMoreFiltersUi));
+    window.addEventListener('fys:govt-filter-changed', syncMoreFiltersUi);
+
+    syncMoreFiltersUi();
+  }
+
+  function wireLegendToggle() {
+    const btn = document.getElementById('legendToggleBtn');
+    const legend = document.getElementById('stageLegend');
+    if (!btn || !legend) return;
+
+    function setOpen(open) {
+      legend.classList.toggle('hidden', !open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.classList.toggle('is-open', open);
+    }
+
+    btn.addEventListener('click', () => {
+      setOpen(legend.classList.contains('hidden'));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !legend.classList.contains('hidden')) {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+  }
+
   function boot() {
     scrubGlobal();
     scrubDrawer();
     scrubStartupList();
     renderCompareTray();
+    wireMoreFilters();
+    wireLegendToggle();
 
     document.getElementById('closeCompareBtn')?.addEventListener('click', () => {
       document.getElementById('compareBackdrop')?.classList.add('hidden');

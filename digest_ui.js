@@ -105,13 +105,25 @@
           tag.title = `${info.badge}: ${(info.agencies || []).join(', ')}`;
           fundEl.appendChild(tag);
         }
-        card.classList.toggle('govt-hidden', govtOnly && !info);
+        card.classList.remove('govt-hidden');
       });
     } finally {
       if (listObs) listObs.takeRecords();
       applyingList = false;
     }
   }
+
+  window.isGovtOnlyActive = function () {
+    return govtOnly;
+  };
+
+  window.resetGovtFilter = function () {
+    if (!govtOnly) return;
+    govtOnly = false;
+    const btn = document.getElementById('govtToggleBtn');
+    if (btn) btn.classList.remove('active');
+    window.dispatchEvent(new CustomEvent('fys:govt-filter-changed', { detail: { active: false } }));
+  };
 
   function injectGovtFilterButton() {
     const hiringBtn = document.getElementById('hiringToggle');
@@ -123,11 +135,11 @@
     btn.type = 'button';
     btn.id = 'govtToggleBtn';
     btn.className = 'govt-filter-btn';
-    btn.innerHTML = `<span>🏛 Govt Funded / PSU Only (${totalGovt})</span>`;
+    btn.innerHTML = `<span>Govt Funded / PSU (${totalGovt})</span>`;
     btn.addEventListener('click', () => {
       govtOnly = !govtOnly;
       btn.classList.toggle('active', govtOnly);
-      applyListGovt();
+      window.dispatchEvent(new CustomEvent('fys:govt-filter-changed', { detail: { active: govtOnly } }));
     });
     hiringBtn.insertAdjacentElement('afterend', btn);
   }

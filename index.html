@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="entity_segments.css?v=20261229d" />
   <link rel="stylesheet" href="cleanup_ui.css?v=20261230l" />
   <link rel="stylesheet" href="govt_ui.css?v=20261229j" />
+  <link rel="stylesheet" href="sidebar_clean.css?v=20261230p" />
 </head>
 <body>
   <div id="app" class="app-shell" data-crafted-by="Heisenberg (Starwin)">
@@ -97,95 +98,104 @@
     </header>
 
     <!-- Left Navigation Panel -->
-    <aside id="sidebar" class="sidebar">
+    <aside id="sidebar" class="sidebar" aria-label="Directory filters and list">
       <div class="sidebar-section">
         <div class="section-row">
-          <span class="section-label">Deep-Tech Segment</span>
+          <span class="section-label">Segment</span>
+          <button type="button" id="clearFiltersBtn" class="text-link hidden">Reset</button>
         </div>
         <div id="entitySeg" class="entity-seg" role="tablist" aria-label="Filter by Startups or Companies">
           <button type="button" class="entity-seg-btn active" data-entity="all">All <span class="es-cnt">355</span></button>
           <button type="button" class="entity-seg-btn" data-entity="startup">Startups <span class="es-cnt">242</span></button>
           <button type="button" class="entity-seg-btn" data-entity="company">Companies <span class="es-cnt">113</span></button>
         </div>
-      </div>
-
-      <div class="sidebar-section">
-        <div class="section-row">
-          <span class="section-label">State</span>
-          <button type="button" id="clearFiltersBtn" class="text-link hidden">Reset</button>
-        </div>
-        <div id="statePills" class="pill-row state-pill-row"></div>
-      </div>
-
-      <div class="sidebar-section space-count-section">
-        <div id="spaceCountSummary" class="space-count-card" aria-live="polite"></div>
+        <label class="early-stage-check" for="earlyStageToggle">
+          <input type="checkbox" id="earlyStageToggle" />
+          <span id="earlyStageLabel">Show early-stage startups (0)</span>
+        </label>
         <div id="cityPills" class="hidden" hidden aria-hidden="true"></div>
       </div>
 
       <div class="sidebar-section">
         <div class="section-row">
-          <span class="section-label">Deep-Tech Sector</span>
+          <span class="section-label">State</span>
+        </div>
+        <div id="statePills" class="pill-row state-pill-row"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-row">
+          <span class="section-label">Sector</span>
           <button type="button" id="clearSectorBtn" class="text-link hidden">Reset</button>
         </div>
         <div id="sectorPills" class="sector-grid"></div>
       </div>
 
-      <div class="sidebar-section compact-stack">
-        <div class="compact-row">
-          <select id="stageFilter" class="mini-select" aria-label="Filter by funding stage">
-            <option value="all">All funding stages</option>
-            <option value="Public (Listed)">Public (Listed)</option>
-            <option value="Growth / Series F">Series F / $500M+</option>
-            <option value="Series C">Series C</option>
-            <option value="Series B">Series B</option>
-            <option value="Acquired">Acquired / Corp</option>
-            <option value="Series A">Series A</option>
-            <option value="Seed">Seed</option>
-            <option value="Bootstrapped">Bootstrapped</option>
-            <option value="Pre-Seed / Grant">Pre-Seed / Grant</option>
-          </select>
-          <select id="tierFilter" class="mini-select" aria-label="Filter by HW/FW fit tier">
-            <option value="all">All tiers</option>
-            <option value="Tier A">Strong hardware or firmware</option>
-            <option value="Tier B">Some hardware or firmware work</option>
-            <option value="Adjacent">Adjacent</option>
-            <option value="Software">Deep-Tech SW (AI/Quantum)</option>
-          </select>
-        </div>
-        <div class="compact-row">
-          <select id="profitFilter" class="mini-select" aria-label="Filter by disclosed profit (FY25 PAT)">
-            <option value="all">All profitability</option>
-            <option value="profitable">Profitable (verified FY25)</option>
-            <option value="1_50">₹1–50 Cr PAT (FY25)</option>
-            <option value="50_250">₹50–250 Cr PAT (FY25)</option>
-            <option value="250_1000">₹250–1,000 Cr PAT (FY25)</option>
-            <option value="1000_plus">₹1,000+ Cr PAT (FY25)</option>
-            <option value="loss">Disclosed loss (FY25)</option>
-            <option value="unverified">Not disclosed / Unverified</option>
-          </select>
-          <button type="button" id="firmwareToggle" class="toggle-chip" title="Filter organizations with firmware, embedded, RTOS, driver, FPGA or BMS work">
-            Firmware / Embedded
-          </button>
-        </div>
-        <select id="incubatorFilter" class="mini-select" aria-label="Filter by incubator status" style="width:100%">
-          <option value="all">Incubator: All (355)</option>
-          <option value="exclude">Exclude incubator-only (337)</option>
-          <option value="only">Incubator-only (18)</option>
-          <option value="any">All incubator-affiliated (30)</option>
-        </select>
-        <select id="hiringStatusFilter" class="mini-select" aria-label="Filter by hiring status" style="width:100%">
-          <option value="all">Hiring status: All</option>
-          <option value="synced">Live-Synced ATS Boards</option>
-          <option value="snapshot">Snapshot Listings (unconfirmed)</option>
-          <option value="verified_contact">Verified Portal / Email</option>
-          <option value="unverified">No Verified Hiring Info</option>
-        </select>
-        <button type="button" id="hiringToggle" class="toggle-chip full-width">
-          <span class="chip-pulse"></span>Official Careers Portal / Email Live
-        </button>
-        <button type="button" id="earlyStageToggle" class="toggle-chip full-width early-stage-toggle" aria-pressed="false" title="Show or hide early-stage (idea, incubator, pre-seed, bootstrapped) startups with no job openings, verified hiring email, or real careers page">
-          Show early-stage startups (0)
-        </button>
+      <div class="sidebar-section more-filters-section">
+        <details id="moreFiltersDetails" class="more-filters-details">
+          <summary class="more-filters-summary">
+            <span class="mf-summary-left">
+              <span class="mf-summary-title">More filters</span>
+              <span id="moreFiltersBadge" class="mf-badge hidden" aria-live="polite">0</span>
+            </span>
+            <span class="mf-summary-right">
+              <span class="mf-chevron" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </span>
+          </summary>
+          <div class="more-filters-body">
+            <select id="stageFilter" class="mini-select" aria-label="Filter by funding stage">
+              <option value="all">All funding stages</option>
+              <option value="Public (Listed)">Public (Listed)</option>
+              <option value="Growth / Series F">Series F / $500M+</option>
+              <option value="Series C">Series C</option>
+              <option value="Series B">Series B</option>
+              <option value="Acquired">Acquired / Corp</option>
+              <option value="Series A">Series A</option>
+              <option value="Seed">Seed</option>
+              <option value="Bootstrapped">Bootstrapped</option>
+              <option value="Pre-Seed / Grant">Pre-Seed / Grant</option>
+            </select>
+            <select id="tierFilter" class="mini-select" aria-label="Filter by HW/FW fit tier">
+              <option value="all">All tiers</option>
+              <option value="Tier A">Strong hardware or firmware</option>
+              <option value="Tier B">Some hardware or firmware work</option>
+              <option value="Adjacent">Adjacent</option>
+              <option value="Software">Deep-Tech SW (AI/Quantum)</option>
+            </select>
+            <select id="profitFilter" class="mini-select" aria-label="Filter by disclosed profit (FY25 PAT)">
+              <option value="all">All profitability</option>
+              <option value="profitable">Profitable (verified FY25)</option>
+              <option value="1_50">₹1–50 Cr PAT (FY25)</option>
+              <option value="50_250">₹50–250 Cr PAT (FY25)</option>
+              <option value="250_1000">₹250–1,000 Cr PAT (FY25)</option>
+              <option value="1000_plus">₹1,000+ Cr PAT (FY25)</option>
+              <option value="loss">Disclosed loss (FY25)</option>
+              <option value="unverified">Not disclosed / Unverified</option>
+            </select>
+            <select id="incubatorFilter" class="mini-select" aria-label="Filter by incubator status">
+              <option value="all">Incubator: All (355)</option>
+              <option value="exclude">Exclude incubator-only (337)</option>
+              <option value="only">Incubator-only (18)</option>
+              <option value="any">All incubator-affiliated (30)</option>
+            </select>
+            <select id="hiringStatusFilter" class="mini-select" aria-label="Filter by hiring status">
+              <option value="all">Hiring status: All</option>
+              <option value="synced">Live-Synced ATS Boards</option>
+              <option value="snapshot">Snapshot Listings (unconfirmed)</option>
+              <option value="verified_contact">Verified Portal / Email</option>
+              <option value="unverified">No Verified Hiring Info</option>
+            </select>
+            <button type="button" id="firmwareToggle" class="toggle-chip full-width" title="Filter organizations with firmware, embedded, RTOS, driver, FPGA or BMS work">
+              Firmware / Embedded
+            </button>
+            <button type="button" id="hiringToggle" class="toggle-chip full-width">
+              <span class="chip-pulse"></span>Verified Hiring Email / Portal
+            </button>
+          </div>
+        </details>
+        <button type="button" id="moreFiltersClearBtn" class="mf-clear hidden">Clear</button>
       </div>
 
       <div class="sidebar-list-header">
@@ -193,7 +203,7 @@
         <div class="list-head-links">
           <button type="button" id="clearAllFiltersBtn" class="clear-all-pill hidden">Clear all</button>
           <button type="button" id="exportCsvBtn" class="text-link" title="Download current view or shortlist as CSV">Export CSV</button>
-          <span class="dot-sep">·</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
           <button type="button" id="resetDataBtn" class="text-link">Reset</button>
         </div>
       </div>
@@ -205,9 +215,15 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
 
-    <!-- Bottom-Left Interactive Funding Stage Legend (Color + Size) -->
-    <div id="stageLegend" class="map-legend" aria-label="Funding stage color and size legend">
-      <span class="leg-title">Stage = Color &amp; Size</span>
+    <!-- Bottom-Left Collapsible Stage Legend (closed by default) -->
+    <div id="legendDock" class="legend-dock">
+      <button type="button" id="legendToggleBtn" class="legend-toggle-btn" aria-expanded="false" aria-controls="stageLegend">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="3"/><circle cx="16" cy="7" r="2.2"/><circle cx="17" cy="16" r="3.4"/></svg>
+        <span>Legend</span>
+      </button>
+      <div id="stageLegend" class="map-legend hidden" aria-label="Funding stage color and size legend">
+        <span class="leg-title">Stage = Color &amp; Size</span>
+      </div>
     </div>
 
     <!-- Subtle Map Footer Link -->
@@ -679,22 +695,22 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="data.js?v=20261230c"></script>
-  <script src="data_south.js?v=20261230l"></script>
+  <script src="data.js?v=20261230m"></script>
+  <script src="data_south.js?v=20261230m"></script>
   <script src="data_tech.js?v=20261230c"></script>
-  <script src="data_south_more.js?v=20261230l"></script>
+  <script src="data_south_more.js?v=20261230m"></script>
   <script src="data_investors.js?v=20261230c"></script>
-  <script src="data_contacts_audit.js?v=20261230c"></script>
+  <script src="data_contacts_audit.js?v=20261230m"></script>
   <script src="data_south_v2.js?v=20261228d"></script>
   <script src="data_startupmap.js?v=20261230c"></script>
   <script src="data_deeptech_filter.js?v=20261228e"></script>
   <script src="data_tn_deep.js?v=20261230c"></script>
   <script src="data_south_deep.js?v=20261230c"></script>
   <script src="data_live_roles.js?v=20261229b"></script>
-  <script src="data_hiring_emails.js?v=20261230f"></script>
-  <script src="data_south_wave4.js?v=20261230c"></script>
+  <script src="data_hiring_emails.js?v=20261230m"></script>
+  <script src="data_south_wave4.js?v=20261230m"></script>
   <script src="data_tier23_wave5.js?v=20261229g"></script>
-  <script src="data_established_wave6.js?v=20261229k"></script>
+  <script src="data_established_wave6.js?v=20261230m"></script>
   <script src="data_vja_thj_wave7.js?v=20261230c"></script>
   <script src="data_entities.js?v=20261229l"></script>
   <script src="data_founded_years.js?v=20261229h"></script>
@@ -710,11 +726,11 @@
   <script src="jobs_ui.js?v=20261230l"></script>
   <script src="resume_apply.js?v=20261228d"></script>
   <script src="auth_ui.js?v=20261230e"></script>
-  <script src="app.js?v=20261230l"></script>
-  <script src="space_count.js?v=20261229i"></script>
+  <script src="app.js?v=20261230o"></script>
+  <script src="space_count.js?v=20261230n"></script>
   <script src="feedback_ui.js?v=20261229b"></script>
-  <script src="cleanup_ui.js?v=20261230l"></script>
-  <script src="digest_ui.js?v=20261230g"></script>
+  <script src="cleanup_ui.js?v=20261230n"></script>
+  <script src="digest_ui.js?v=20261230o"></script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>

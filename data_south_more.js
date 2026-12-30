@@ -206,8 +206,8 @@ window.SOUTH_MORE_STARTUPS = [
     clients: 'Coal India, Tata Steel, Hindalco & SVAMITVA land mapping',
     roles: 'Drone Firmware, Photogrammetry, Embedded HW, Aero',
     skills: ['PX4', 'RTK/GNSS', 'Embedded C++', 'GIS', 'LiDAR'],
-    website: 'https://aereo.com', careers: 'https://aereo.com/careers',
-    officialDomain: 'aereo.com', hiringChannel: 'Official portal: aereo.com/careers',
+    website: 'https://aereo.io/', careers: 'https://aereo.io/careers/',
+    officialDomain: 'aereo.io', hiringChannel: 'Official portal: aereo.io/careers/',
     hiringVerified: true, source: 'Series B ($15M) — 360 ONE Asset',
   },
   {
@@ -290,8 +290,8 @@ window.SOUTH_MORE_STARTUPS = [
     clients: 'SatCom, defence radar & 5G infrastructure OEMs (DLI)',
     roles: 'RF/mmWave IC Design, Analog Layout, Verification, Apps Eng',
     skills: ['RF IC', 'mmWave', 'Cadence Virtuoso', 'ADS', 'CMOS'],
-    website: 'https://www.fermionic.co', careers: 'https://www.fermionic.co',
-    officialDomain: 'fermionic.co', hiringChannel: 'Official site: fermionic.co',
+    website: 'https://fermionicdesign.com/', careers: 'https://fermionicdesign.com/',
+    officialDomain: 'fermionicdesign.com', hiringChannel: 'Official site: fermionicdesign.com',
     hiringVerified: false, source: '$6M Seed + MeitY DLI scheme',
   },
   {

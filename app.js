@@ -337,69 +337,72 @@
   window.getEarlyStageReason = getEarlyStageReason;
   window.isEarlyStageNoSignal = isEarlyStageNoSignal;
 
-  function getFilteredStartups() {
+  function matchesFilters(s, excludeKey) {
     const q = state.filters.query.trim().toLowerCase();
-    return state.startups.filter(s => {
-      const sState = s.state || 'Tamil Nadu';
-      const sEntity = s.entityType || 'startup';
-      const isSaved = state.savedIds.has(s.id);
-      const isHiddenEarly = !state.filters.showEarlyStage && state.filters.incubator === 'all' && isEarlyStageNoSignal(s);
-      if (isHiddenEarly && !isSaved && !(q && matchesNameOrAlias(s, q))) return false;
-      if (state.filters.incubator !== 'all') {
-        const inc = window.getIncubatorStatus ? window.getIncubatorStatus(s) : 'none';
-        if (state.filters.incubator === 'exclude' && inc === 'only') return false;
-        if (state.filters.incubator === 'only' && inc !== 'only') return false;
-        if (state.filters.incubator === 'any' && inc === 'none') return false;
+    const sState = s.state || 'Tamil Nadu';
+    const sEntity = s.entityType || 'startup';
+    const isSaved = state.savedIds.has(s.id);
+    const isHiddenEarly = !state.filters.showEarlyStage && state.filters.incubator === 'all' && isEarlyStageNoSignal(s);
+    if (isHiddenEarly && !isSaved && !(q && matchesNameOrAlias(s, q))) return false;
+    if (state.filters.incubator !== 'all') {
+      const inc = window.getIncubatorStatus ? window.getIncubatorStatus(s) : 'none';
+      if (state.filters.incubator === 'exclude' && inc === 'only') return false;
+      if (state.filters.incubator === 'only' && inc !== 'only') return false;
+      if (state.filters.incubator === 'any' && inc === 'none') return false;
+    }
+    if (excludeKey !== 'entityType' && state.filters.entityType !== 'all' && sEntity !== state.filters.entityType) return false;
+    if (excludeKey !== 'stateName' && state.filters.stateName !== 'all' && sState !== state.filters.stateName) return false;
+    if (excludeKey !== 'city' && state.filters.city !== 'all' && s.city !== state.filters.city) return false;
+    if (excludeKey !== 'sector' && state.filters.sector !== 'all' && s.sector !== state.filters.sector) return false;
+    if (state.filters.stage !== 'all' && s.stage !== state.filters.stage) return false;
+    if (state.filters.tier !== 'all' && s.tier !== state.filters.tier) return false;
+    if (state.filters.profit !== 'all') {
+      const bucket = window.getProfitBucket ? window.getProfitBucket(s) : 'unverified';
+      if (state.filters.profit === 'profitable') {
+        if (!['1_50', '50_250', '250_1000', '1000_plus'].includes(bucket)) return false;
+      } else if (bucket !== state.filters.profit) {
+        return false;
       }
-      if (state.filters.entityType !== 'all' && sEntity !== state.filters.entityType) return false;
-      if (state.filters.stateName !== 'all' && sState !== state.filters.stateName) return false;
-      if (state.filters.city !== 'all' && s.city !== state.filters.city) return false;
-      if (state.filters.sector !== 'all' && s.sector !== state.filters.sector) return false;
-      if (state.filters.stage !== 'all' && s.stage !== state.filters.stage) return false;
-      if (state.filters.tier !== 'all' && s.tier !== state.filters.tier) return false;
-      if (state.filters.profit !== 'all') {
-        const bucket = window.getProfitBucket ? window.getProfitBucket(s) : 'unverified';
-        if (state.filters.profit === 'profitable') {
-          if (!['1_50', '50_250', '250_1000', '1000_plus'].includes(bucket)) return false;
-        } else if (bucket !== state.filters.profit) {
-          return false;
-        }
-      }
-      if (state.filters.firmwareOnly && !(window.isFirmwareOrg ? window.isFirmwareOrg(s) : false)) return false;
-      if (state.filters.hiringStatus !== 'all') {
-        const ld = window.LIVE_ROLES_MAP?.[s.id];
-        const isSynced = Boolean(ld?.liveSynced && ld?.roles?.length);
-        const hasSnap = Boolean(!isSynced && ld?.roles?.length);
-        if (state.filters.hiringStatus === 'synced' && !isSynced) return false;
-        if (state.filters.hiringStatus === 'snapshot' && !hasSnap) return false;
-        if (state.filters.hiringStatus === 'verified_contact' && !s.hiringVerified) return false;
-        if (state.filters.hiringStatus === 'unverified' && (isSynced || hasSnap || s.hiringVerified)) return false;
-      }
-      if (state.filters.hiringVerifiedOnly && !s.hiringVerified) return false;
-      if (state.filters.savedOnly && !state.savedIds.has(s.id)) return false;
-      if (q) {
-        const hay = [
-          s.name, ...(Array.isArray(s.aliases) ? s.aliases : []), sState, s.city, s.area, s.stage, s.fundingTotal || '', s.tagline,
-          s.investors || window.INVESTORS_MAP?.[s.id]?.investors || '',
-          s.angels || window.INVESTORS_MAP?.[s.id]?.angels || '',
-          s.product || '', s.newTech || '', s.clients || '',
-          s.roles || '', s.applyEmail || '', window.VERIFIED_EMAIL_MAP?.[s.id]?.email || '',
-          s.ceo || window.CONTACTS_MAP?.[s.id]?.ceo || '',
-          s.ceoEmail || window.CONTACTS_MAP?.[s.id]?.ceoEmail || '',
-          ...(window.LIVE_ROLES_MAP?.[s.id]?.roles || []).map(r => `${r.title} ${r.dept || ''} ${r.location || ''}`),
-          s.officialDomain || '', s.source || '',
-          sectorMap[s.sector]?.label || '', ...(s.skills || [])
-        ].join(' ').toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    }
+    if (state.filters.firmwareOnly && !(window.isFirmwareOrg ? window.isFirmwareOrg(s) : false)) return false;
+    if (state.filters.hiringStatus !== 'all') {
+      const ld = window.LIVE_ROLES_MAP?.[s.id];
+      const isSynced = Boolean(ld?.liveSynced && ld?.roles?.length);
+      const hasSnap = Boolean(!isSynced && ld?.roles?.length);
+      if (state.filters.hiringStatus === 'synced' && !isSynced) return false;
+      if (state.filters.hiringStatus === 'snapshot' && !hasSnap) return false;
+      if (state.filters.hiringStatus === 'verified_contact' && !s.hiringVerified) return false;
+      if (state.filters.hiringStatus === 'unverified' && (isSynced || hasSnap || s.hiringVerified)) return false;
+    }
+    if (state.filters.hiringVerifiedOnly && !s.hiringVerified) return false;
+    if (window.isGovtOnlyActive?.() && !(s.govtInfo || window.GOVT_FUNDING_MAP?.[s.id])) return false;
+    if (state.filters.savedOnly && !state.savedIds.has(s.id)) return false;
+    if (q) {
+      const hay = [
+        s.name, ...(Array.isArray(s.aliases) ? s.aliases : []), sState, s.city, s.area, s.stage, s.fundingTotal || '', s.tagline,
+        s.investors || window.INVESTORS_MAP?.[s.id]?.investors || '',
+        s.angels || window.INVESTORS_MAP?.[s.id]?.angels || '',
+        s.product || '', s.newTech || '', s.clients || '',
+        s.roles || '', s.applyEmail || '', window.VERIFIED_EMAIL_MAP?.[s.id]?.email || '',
+        s.ceo || window.CONTACTS_MAP?.[s.id]?.ceo || '',
+        s.ceoEmail || window.CONTACTS_MAP?.[s.id]?.ceoEmail || '',
+        ...(window.LIVE_ROLES_MAP?.[s.id]?.roles || []).map(r => `${r.title} ${r.dept || ''} ${r.location || ''}`),
+        s.officialDomain || '', s.source || '',
+        sectorMap[s.sector]?.label || '', ...(s.skills || [])
+      ].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  function getFilteredStartups() {
+    return state.startups.filter(s => matchesFilters(s, null));
   }
 
   function hasActiveFilters() {
     const f = state.filters;
     return f.entityType !== 'all' || f.stateName !== 'all' || f.city !== 'all' || f.sector !== 'all' || f.stage !== 'all' ||
-      f.tier !== 'all' || f.profit !== 'all' || f.incubator !== 'all' || f.hiringStatus !== 'all' || f.firmwareOnly || f.hiringVerifiedOnly || f.showEarlyStage || f.savedOnly || f.query.trim().length > 0;
+      f.tier !== 'all' || f.profit !== 'all' || f.incubator !== 'all' || f.hiringStatus !== 'all' || f.firmwareOnly || f.hiringVerifiedOnly || Boolean(window.isGovtOnlyActive?.()) || f.showEarlyStage || f.savedOnly || f.query.trim().length > 0;
   }
 
   /* ========================================================================
@@ -408,32 +411,25 @@
   function renderAll() {
     const filtered = getFilteredStartups();
     const earlyNoSignalTotal = state.startups.filter(isEarlyStageNoSignal).length;
-    const defaultHiddenCount = state.filters.showEarlyStage
-      ? 0
-      : state.startups.filter(s => isEarlyStageNoSignal(s) && !state.savedIds.has(s.id)).length;
-    const visibleCatalog = state.filters.showEarlyStage
-      ? state.startups
-      : state.startups.filter(s => !isEarlyStageNoSignal(s) || state.savedIds.has(s.id));
-    const totalS = visibleCatalog.filter(s => (s.entityType || 'startup') === 'startup').length;
-    const totalC = visibleCatalog.length - totalS;
-    els.liveCountLabel.textContent = defaultHiddenCount > 0
-      ? `${totalS} startups · ${totalC} companies · ${defaultHiddenCount} early-stage hidden`
-      : `${totalS} startups · ${totalC} companies · South India`;
+    const totalS = filtered.filter(s => (s.entityType || 'startup') === 'startup').length;
+    const totalC = filtered.length - totalS;
+    const scopeLabel = state.filters.stateName === 'all' ? 'South India' : state.filters.stateName;
+    els.liveCountLabel.textContent = `${totalS} ${totalS === 1 ? 'startup' : 'startups'} · ${totalC} ${totalC === 1 ? 'company' : 'companies'} · ${scopeLabel}`;
     if (els.earlyStageToggle) {
-      els.earlyStageToggle.textContent = state.filters.showEarlyStage
-        ? `Showing early-stage startups (${earlyNoSignalTotal}) · Hide`
-        : `Show early-stage startups (${earlyNoSignalTotal})`;
-      els.earlyStageToggle.classList.toggle('active', state.filters.showEarlyStage);
-      els.earlyStageToggle.setAttribute('aria-pressed', String(state.filters.showEarlyStage));
+      els.earlyStageToggle.checked = Boolean(state.filters.showEarlyStage);
+    }
+    const earlyLbl = document.getElementById('earlyStageLabel');
+    if (earlyLbl) {
+      earlyLbl.textContent = `Show early-stage startups (${earlyNoSignalTotal})`;
     }
     const activeNoun = state.filters.entityType === 'startup'
       ? (filtered.length === 1 ? 'startup' : 'startups')
       : state.filters.entityType === 'company'
         ? (filtered.length === 1 ? 'company' : 'companies')
         : (filtered.length === 1 ? 'entry' : 'deep-tech');
-    els.resultCountLabel.textContent = (!state.filters.showEarlyStage && state.filters.incubator === 'all' && !state.filters.query.trim() && defaultHiddenCount > 0)
-      ? `${filtered.length} ${activeNoun} · ${defaultHiddenCount} hidden`
-      : `${filtered.length} ${activeNoun}`;
+    const baseResultText = `${filtered.length} ${activeNoun}`;
+    els.resultCountLabel.textContent = baseResultText;
+    els.resultCountLabel.dataset.baseLabel = baseResultText;
     els.clearFiltersBtn.classList.toggle('hidden', !hasActiveFilters());
     if (els.clearSectorBtn) els.clearSectorBtn.classList.toggle('hidden', state.filters.sector === 'all');
     if (els.clearAllFiltersBtn) els.clearAllFiltersBtn.classList.toggle('hidden', !hasActiveFilters());
@@ -471,12 +467,7 @@
   function renderEntityToggle() {
     const el = document.getElementById('entitySeg');
     if (!el) return;
-    const pool = getDefaultVisiblePool();
-    const scoped = pool.filter(s => {
-      const st = s.state || 'Tamil Nadu';
-      if (state.filters.stateName !== 'all' && st !== state.filters.stateName) return false;
-      return true;
-    });
+    const scoped = state.startups.filter(s => matchesFilters(s, 'entityType'));
     const cntAll = scoped.length;
     const cntStartups = scoped.filter(s => (s.entityType || 'startup') === 'startup').length;
     const cntCompanies = cntAll - cntStartups;
@@ -489,10 +480,7 @@
 
   function renderStatePills() {
     if (!els.statePills) return;
-    const pool = getDefaultVisiblePool();
-    const entScoped = state.filters.entityType === 'all'
-      ? pool
-      : pool.filter(s => (s.entityType || 'startup') === state.filters.entityType);
+    const entScoped = state.startups.filter(s => matchesFilters(s, 'stateName'));
     const counts = {};
     entScoped.forEach(s => {
       const st = s.state || 'Tamil Nadu';
@@ -526,13 +514,20 @@
   }
 
   function renderSectorPills() {
-    els.sectorPills.innerHTML = SECTORS.map(sec => `
+    const secScoped = state.startups.filter(s => matchesFilters(s, 'sector'));
+    const secCounts = {};
+    secScoped.forEach(s => { secCounts[s.sector] = (secCounts[s.sector] || 0) + 1; });
+    els.sectorPills.innerHTML = SECTORS.map(sec => {
+      const cnt = secCounts[sec.id] || 0;
+      return `
       <button type="button" class="sector-chip ${state.filters.sector === sec.id ? 'active' : ''}" data-sector="${sec.id}"
-        style="--chip-color:${sec.color};--chip-soft:${sec.soft};" title="${sec.label}">
+        style="--chip-color:${sec.color};--chip-soft:${sec.soft};" title="${sec.label} (${cnt})">
         <span class="swatch" style="background:${sec.color}"></span>
         <span class="name">${sec.short}</span>
+        <span class="sec-cnt">${cnt}</span>
       </button>
-    `).join('');
+    `;
+    }).join('');
   }
 
   function renderStageLegend() {
@@ -2007,11 +2002,12 @@
       renderAll();
     });
     if (els.earlyStageToggle) {
-      els.earlyStageToggle.addEventListener('click', () => {
-        state.filters.showEarlyStage = !state.filters.showEarlyStage;
+      els.earlyStageToggle.addEventListener('change', (e) => {
+        state.filters.showEarlyStage = Boolean(e.target.checked);
         renderAll();
       });
     }
+    window.addEventListener('fys:govt-filter-changed', () => renderAll());
 
     els.clearFiltersBtn.addEventListener('click', () => {
       state.filters = { stateName: 'all', city: 'all', entityType: 'all', sector: 'all', stage: 'all', tier: 'all', profit: 'all', incubator: 'all', hiringStatus: 'all', firmwareOnly: false, hiringVerifiedOnly: false, showEarlyStage: false, savedOnly: false, query: '' };
@@ -2023,7 +2019,8 @@
       if (els.hiringStatusFilter) els.hiringStatusFilter.value = 'all';
       if (els.firmwareToggle) els.firmwareToggle.classList.remove('active');
       els.hiringToggle.classList.remove('active');
-      if (els.earlyStageToggle) els.earlyStageToggle.classList.remove('active');
+      if (els.earlyStageToggle) els.earlyStageToggle.checked = false;
+      window.resetGovtFilter?.();
       map?.flyTo([13.05, 78.55], 6, { duration: 0.8 });
       renderAll();
     });

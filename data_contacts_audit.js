@@ -102,8 +102,8 @@ window.ROLE_FIXES_MAP = {
     skills: ['ESP32', 'Sensors', 'Hydroponics/Greenhouse', 'Agri-Ops'],
   },
   ka2_pravartya: {
-    website: 'https://www.pravarytalabs.com',
-    officialDomain: 'pravarytalabs.com',
+    website: 'https://www.pravartyalabs.com',
+    officialDomain: 'pravartyalabs.com',
     roles: 'Additive Mfg Eng, Mechanical Design, Computer Vision/AI, Software',
     skills: ['3D Printing', 'CAD', 'OpenCV', 'Slicing Software'],
   },
