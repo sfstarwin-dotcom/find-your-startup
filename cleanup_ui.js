@@ -277,7 +277,7 @@
     backdrop.classList.remove('hidden');
   }
 
-  function buildDirectApplyCard(s, alreadyShownUrls) {
+  function buildDirectApplyCard(s) {
     const c = resolveContact(s);
     const conf = getDataConfidence(s);
     const subject = encodeURIComponent(`Application / Inquiry — ${s.name}`);
@@ -295,35 +295,6 @@
 
     const card = document.createElement('div');
     card.className = 'da-card';
-
-    // Deduplicate source links against links already rendered in .funding-details-card
-    const seen = new Set([...alreadyShownUrls].map(normalizeUrl));
-    const uniqueLinks = [];
-    const pushLink = (url, label) => {
-      if (!url) return;
-      const key = normalizeUrl(url);
-      if (seen.has(key)) return;
-      seen.add(key);
-      uniqueLinks.push(`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`);
-    };
-    pushLink(c.fundingSourceUrl, 'Funding source ↗');
-    pushLink(c.emailSourceUrl, 'Email source ↗');
-    if (!uniqueLinks.length && alreadyShownUrls.size === 0) {
-      pushLink(c.websiteFallback, 'Official site ↗');
-    }
-
-    const today = new Date().toISOString().slice(0, 10);
-    const isFuture = c.lastChecked && /^\d{4}-\d{2}-\d{2}$/.test(c.lastChecked) && c.lastChecked > today;
-    const dateHtml = c.lastChecked
-      ? (isFuture
-          ? `<span class="da-date-flag warn">⚠ Future date flagged: ${esc(c.lastChecked)}</span>`
-          : `<span class="da-date-ok">Last checked: ${esc(c.lastChecked)}</span>`)
-      : `<span class="da-date-flag missing">Last checked: Not recorded (needs review)</span>`;
-
-    const issueTitle = encodeURIComponent(`Data correction: ${s.name} (${s.id})`);
-    const issueBody = encodeURIComponent(`Organization: ${s.name}\nID: ${s.id}\nPage: https://find-your-startup.vercel.app/?startup=${encodeURIComponent(s.id)}\n\nWhat is incorrect?\n\nSource URL (if available):\n`);
-    const reportUrl = `https://github.com/sfstarwin-dotcom/find-your-startup/issues/new?title=${issueTitle}&body=${issueBody}`;
-    const isComparing = compareIds.includes(s.id);
 
     card.innerHTML = `
       <div class="da-head">
@@ -346,15 +317,6 @@
           <button type="button" class="da-copy-btn" data-da-copy="${esc(c.hiringEmail)}">Copy</button>
         </div>
       ` : `<p class="da-no-email">${c.isCareerPage ? 'No public HR email published — apply directly on the Careers Page above.' : 'No dedicated HR email or careers page verified — visit Official Website above.'}</p>`}
-      <div class="da-verify-row">
-        <div class="da-verify-meta">${dateHtml}</div>
-        ${uniqueLinks.length ? `<div class="da-src-links">${uniqueLinks.join(' · ')}</div>` : ''}
-        <div class="da-report-row">
-          <button type="button" class="da-compare-btn ${isComparing ? 'active' : ''}" data-compare-toggle="${esc(s.id)}">${isComparing ? '✓ Comparing' : '+ Compare'}</button>
-          <a class="da-report-btn" href="${esc(reportUrl)}" target="_blank" rel="noopener noreferrer">⚑ Report incorrect information</a>
-          <button type="button" class="da-copy-btn" data-da-copy="${esc(`Data correction request — ${s.name} (${s.id}) | https://find-your-startup.vercel.app/?startup=${s.id}`)}">Copy ID</button>
-        </div>
-      </div>
       ${(c.ceoName || c.ceoEmail) ? `
         <div class="da-ceo-box">
           <div class="da-ceo-head">
@@ -461,10 +423,10 @@
     body.querySelectorAll('.proj-mini-card').forEach((el) => el.remove());
     body.querySelectorAll('.live-roles-card').forEach((el) => el.remove());
 
-    // Replace Quick Apply card with deduplicated Direct Apply + Confidence + Compare + Report card
+    // Replace Quick Apply card with Direct Apply / Contact card
     const qaCard = body.querySelector('.quick-apply-card');
     if (qaCard) {
-      if (startup) qaCard.replaceWith(buildDirectApplyCard(startup, alreadyShownUrls));
+      if (startup) qaCard.replaceWith(buildDirectApplyCard(startup));
       else qaCard.remove();
     }
 
