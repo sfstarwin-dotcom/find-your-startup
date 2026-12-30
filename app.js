@@ -80,7 +80,7 @@
   function cacheElements() {
     const ids = [
       'app', 'map', 'searchInput', 'liveCountLabel', 'statePills', 'cityPills', 'sectorPills',
-      'clearFiltersBtn', 'stageFilter', 'tierFilter', 'hiringToggle',
+      'clearFiltersBtn', 'clearSectorBtn', 'stageFilter', 'tierFilter', 'hiringToggle',
       'surpriseBtn', 'jobsBtn', 'projectsBtn', 'insightsBtn', 'alertsBtn', 'savedFilterBtn', 'savedCountText',
       'jobsBackdrop', 'closeJobsBtn',
       'projectsBackdrop', 'closeProjectsBtn',
@@ -312,6 +312,7 @@
         : (filtered.length === 1 ? 'entry' : 'deep-tech');
     els.resultCountLabel.textContent = `${filtered.length} ${activeNoun}`;
     els.clearFiltersBtn.classList.toggle('hidden', !hasActiveFilters());
+    if (els.clearSectorBtn) els.clearSectorBtn.classList.toggle('hidden', state.filters.sector === 'all');
 
     updateSavedUi();
     renderEntityToggle();
@@ -1778,6 +1779,13 @@
       state.filters.sector = state.filters.sector === btn.dataset.sector ? 'all' : btn.dataset.sector;
       renderAll();
     });
+
+    if (els.clearSectorBtn) {
+      els.clearSectorBtn.addEventListener('click', () => {
+        state.filters.sector = 'all';
+        renderAll();
+      });
+    }
 
     els.stageFilter.addEventListener('change', (e) => { state.filters.stage = e.target.value; renderAll(); });
     if (els.stageLegend) {
