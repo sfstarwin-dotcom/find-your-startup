@@ -507,7 +507,7 @@
 
   function countActiveMoreFilters() {
     let count = 0;
-    ['stageFilter', 'tierFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter'].forEach((id) => {
+    ['stageFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter'].forEach((id) => {
       const el = document.getElementById(id);
       if (el && el.value !== 'all') count += 1;
     });
@@ -541,7 +541,7 @@
       clearBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        ['stageFilter', 'tierFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter'].forEach((id) => {
+        ['stageFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter'].forEach((id) => {
           const el = document.getElementById(id);
           if (el && el.value !== 'all') {
             el.value = 'all';
@@ -557,7 +557,7 @@
       });
     }
 
-    ['stageFilter', 'tierFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter'].forEach((id) => {
+    ['stageFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter'].forEach((id) => {
       document.getElementById(id)?.addEventListener('change', () => queueMicrotask(syncMoreFiltersUi));
     });
     ['firmwareToggle', 'hiringToggle', 'clearFiltersBtn', 'clearAllFiltersBtn', 'resetDataBtn'].forEach((id) => {

@@ -85,7 +85,7 @@
   function cacheElements() {
     const ids = [
       'app', 'map', 'searchInput', 'liveCountLabel', 'statePills', 'cityPills', 'sectorPills',
-      'clearFiltersBtn', 'clearSectorBtn', 'clearAllFiltersBtn', 'stageFilter', 'tierFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter', 'firmwareToggle', 'hiringToggle', 'earlyStageToggle',
+      'clearFiltersBtn', 'clearSectorBtn', 'clearAllFiltersBtn', 'stageFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter', 'firmwareToggle', 'hiringToggle', 'earlyStageToggle',
       'surpriseBtn', 'jobsBtn', 'projectsBtn', 'insightsBtn', 'alertsBtn', 'savedFilterBtn', 'savedCountText',
       'jobsBackdrop', 'closeJobsBtn',
       'projectsBackdrop', 'closeProjectsBtn',
@@ -355,7 +355,6 @@
     if (excludeKey !== 'city' && state.filters.city !== 'all' && s.city !== state.filters.city) return false;
     if (excludeKey !== 'sector' && state.filters.sector !== 'all' && s.sector !== state.filters.sector) return false;
     if (state.filters.stage !== 'all' && s.stage !== state.filters.stage) return false;
-    if (state.filters.tier !== 'all' && s.tier !== state.filters.tier) return false;
     if (state.filters.profit !== 'all') {
       const bucket = window.getProfitBucket ? window.getProfitBucket(s) : 'unverified';
       if (state.filters.profit === 'profitable') {
@@ -1977,7 +1976,6 @@
         renderAll();
       });
     }
-    els.tierFilter.addEventListener('change', (e) => { state.filters.tier = e.target.value; renderAll(); });
     if (els.profitFilter) {
       els.profitFilter.addEventListener('change', (e) => { state.filters.profit = e.target.value; renderAll(); });
     }
@@ -2013,7 +2011,6 @@
       state.filters = { stateName: 'all', city: 'all', entityType: 'all', sector: 'all', stage: 'all', tier: 'all', profit: 'all', incubator: 'all', hiringStatus: 'all', firmwareOnly: false, hiringVerifiedOnly: false, showEarlyStage: false, savedOnly: false, query: '' };
       els.searchInput.value = '';
       els.stageFilter.value = 'all';
-      els.tierFilter.value = 'all';
       if (els.profitFilter) els.profitFilter.value = 'all';
       if (els.incubatorFilter) els.incubatorFilter.value = 'all';
       if (els.hiringStatusFilter) els.hiringStatusFilter.value = 'all';
