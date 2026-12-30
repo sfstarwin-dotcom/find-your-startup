@@ -8,9 +8,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Find Your Startup — Verified South India Deep-Tech Map</title>
-  <meta name="description" content="Explore 242 verified deep-tech startups and 113 deep-tech companies across Tamil Nadu, Karnataka, Telangana, Kerala, and Andhra Pradesh — including Tier-2 & Tier-3 hubs — on an interactive satellite map." />
+  <meta name="description" content="Explore 224 verified deep-tech startups and 113 deep-tech companies across Tamil Nadu, Karnataka, Telangana, Kerala, and Andhra Pradesh — including Tier-2 & Tier-3 hubs — on an interactive satellite map." />
   <meta property="og:title" content="Find Your Startup — Verified South India Deep-Tech Map" />
-  <meta property="og:description" content="Interactive satellite map of 242 deep-tech startups + 113 deep-tech companies across metros and Tier-2/3 cities (TN, KA, TS, KL, AP) with direct Careers Page links and published contact emails." />
+  <meta property="og:description" content="Interactive satellite map of 224 deep-tech startups + 113 deep-tech companies across metros and Tier-2/3 cities (TN, KA, TS, KL, AP) with direct Careers Page links and published contact emails." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="author" content="Heisenberg (Starwin)" />
@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="projects_v2.css?v=20261229h" />
   <link rel="stylesheet" href="hiring_hub.css?v=20261229e" />
   <link rel="stylesheet" href="entity_segments.css?v=20261229d" />
-  <link rel="stylesheet" href="cleanup_ui.css?v=20261230h" />
+  <link rel="stylesheet" href="cleanup_ui.css?v=20261230i" />
   <link rel="stylesheet" href="govt_ui.css?v=20261229j" />
 </head>
 <body>
@@ -45,7 +45,7 @@
           </div>
           <div class="brand-text">
             <span class="brand-title">Find Your Startup</span>
-            <span class="brand-sub"><span class="live-dot"></span><span id="liveCountLabel">242 startups · 113 companies · South India</span></span>
+            <span class="brand-sub"><span class="live-dot"></span><span id="liveCountLabel">224 startups · 113 companies · South India</span></span>
           </div>
         </div>
       </div>
@@ -103,8 +103,8 @@
           <span class="section-label">Deep-Tech Segment</span>
         </div>
         <div id="entitySeg" class="entity-seg" role="tablist" aria-label="Filter by Startups or Companies">
-          <button type="button" class="entity-seg-btn active" data-entity="all">All <span class="es-cnt">355</span></button>
-          <button type="button" class="entity-seg-btn" data-entity="startup">Startups <span class="es-cnt">242</span></button>
+          <button type="button" class="entity-seg-btn active" data-entity="all">All <span class="es-cnt">337</span></button>
+          <button type="button" class="entity-seg-btn" data-entity="startup">Startups <span class="es-cnt">224</span></button>
           <button type="button" class="entity-seg-btn" data-entity="company">Companies <span class="es-cnt">113</span></button>
         </div>
       </div>
@@ -177,10 +177,13 @@
         <button type="button" id="hiringToggle" class="toggle-chip full-width">
           <span class="chip-pulse"></span>Official Careers Portal / Email Live
         </button>
+        <button type="button" id="earlyStageToggle" class="toggle-chip full-width early-stage-toggle" aria-pressed="false" title="Show or hide early-stage (idea, incubator, pre-seed, bootstrapped) startups with no job openings, verified hiring email, or real careers page">
+          Show early-stage startups (0)
+        </button>
       </div>
 
       <div class="sidebar-list-header">
-        <span id="resultCountLabel">355 deep-tech</span>
+        <span id="resultCountLabel">337 deep-tech</span>
         <div class="list-head-links">
           <button type="button" id="clearAllFiltersBtn" class="clear-all-pill hidden">Clear all</button>
           <button type="button" id="exportCsvBtn" class="text-link" title="Download current view or shortlist as CSV">Export CSV</button>
@@ -554,7 +557,7 @@
         </div>
         <div>
           <h1 id="authHeading" class="auth-brand-title">Find Your Startup</h1>
-          <div class="auth-brand-sub">242 startups · 113 companies · Hiring Hub</div>
+          <div class="auth-brand-sub">224 startups · 113 companies · Hiring Hub</div>
         </div>
       </div>
 
@@ -690,6 +693,7 @@
   <script src="data_founded_years.js?v=20261229h"></script>
   <script src="data_govt_funding.js?v=20261230c"></script>
   <script src="data_physical_ai_wave8.js?v=20261230f"></script>
+  <script src="data_incubator_filter.js?v=20261230j"></script>
   <script src="data_profitability.js?v=20261230d"></script>
   <script src="data_projects.js?v=20261228e"></script>
   <script src="data_fundamentals.js?v=20261229h"></script>
@@ -699,10 +703,10 @@
   <script src="jobs_ui.js?v=20261230g"></script>
   <script src="resume_apply.js?v=20261228d"></script>
   <script src="auth_ui.js?v=20261230e"></script>
-  <script src="app.js?v=20261230g"></script>
+  <script src="app.js?v=20261230i"></script>
   <script src="space_count.js?v=20261229i"></script>
   <script src="feedback_ui.js?v=20261229b"></script>
-  <script src="cleanup_ui.js?v=20261230g"></script>
+  <script src="cleanup_ui.js?v=20261230i"></script>
   <script src="digest_ui.js?v=20261230g"></script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };

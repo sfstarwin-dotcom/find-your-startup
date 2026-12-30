@@ -405,6 +405,15 @@
         cp.textContent = conf.label;
         cp.title = conf.reason;
         badgeRow.appendChild(cp);
+        const esReason = window.getEarlyStageReason?.(startup);
+        badgeRow.querySelectorAll('.es-group-pill').forEach((el) => el.remove());
+        if (esReason) {
+          const ep = document.createElement('span');
+          ep.className = 'es-group-pill';
+          ep.textContent = 'Early-stage, no hiring signal';
+          ep.title = esReason;
+          badgeRow.appendChild(ep);
+        }
       }
     }
 

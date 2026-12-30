@@ -41,8 +41,8 @@
     const sub = el('authSub');
     if (sub) {
       sub.textContent = isSignup
-        ? 'Create your free account to explore 242 deep-tech startups + 113 companies across South India.'
-        : 'Sign in to access 242 deep-tech startups + 113 companies, live hiring hub, direct careers pages & verified HR emails.';
+        ? 'Create your free account to explore 224 deep-tech startups + 113 companies across South India.'
+        : 'Sign in to access 224 deep-tech startups + 113 companies, live hiring hub, direct careers pages & verified HR emails.';
     }
     setStatus('');
   }

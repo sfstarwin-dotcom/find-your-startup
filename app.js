@@ -43,6 +43,7 @@
       hiringStatus: 'all',
       firmwareOnly: false,
       hiringVerifiedOnly: false,
+      showEarlyStage: false,
       savedOnly: false,
       query: '',
     },
@@ -83,7 +84,7 @@
   function cacheElements() {
     const ids = [
       'app', 'map', 'searchInput', 'liveCountLabel', 'statePills', 'cityPills', 'sectorPills',
-      'clearFiltersBtn', 'clearSectorBtn', 'clearAllFiltersBtn', 'stageFilter', 'tierFilter', 'profitFilter', 'hiringStatusFilter', 'firmwareToggle', 'hiringToggle',
+      'clearFiltersBtn', 'clearSectorBtn', 'clearAllFiltersBtn', 'stageFilter', 'tierFilter', 'profitFilter', 'hiringStatusFilter', 'firmwareToggle', 'hiringToggle', 'earlyStageToggle',
       'surpriseBtn', 'jobsBtn', 'projectsBtn', 'insightsBtn', 'alertsBtn', 'savedFilterBtn', 'savedCountText',
       'jobsBackdrop', 'closeJobsBtn',
       'projectsBackdrop', 'closeProjectsBtn',
@@ -262,11 +263,82 @@
   /* ========================================================================
      Filters
      ======================================================================== */
+  /* ========================================================================
+     "Early-stage, no hiring signal" classifier (hides by default, never deletes)
+     ======================================================================== */
+  const EARLY_STAGE_RX = /\b(idea|incubat|pre-seed|bootstrapped)\b/i;
+  const ATS_HOST_RX = /zohorecruit|keka\.com|workable\.com|ashbyhq\.com|freshteam\.com|mynexthire|kula\.ai|lever\.co|greenhouse\.io|instahyre\.com|wellfound\.com|smartrecruiters|bamboohr|darwinbox|linkedin\.com\/company\/.*\/jobs/i;
+  const CAREERS_PATH_RX = /career|job|hiring|join|work-with-us|opening|talent|people|position/i;
+  const HIRING_EMAIL_LOCAL_RX = /career|hr|job|talent|join|people|hiring|recruit|resume|humancapital/i;
+  const GENERIC_EMAIL_LOCAL_RX = /^(sales|support|marketing|enquiries|enquiry|info|hello|contact|contacts|admin|business|care|team|communications?|echo)$/;
+
+  function hasRealCareersPage(s) {
+    const ld = window.LIVE_ROLES_MAP?.[s.id];
+    const cand = String(ld?.boardUrl || s.careersUrl || s.careers || '').trim();
+    if (!/^https?:\/\//i.test(cand)) return false;
+    if (ATS_HOST_RX.test(cand)) return true;
+    try {
+      const pc = new URL(cand);
+      const pw = /^https?:\/\//i.test(String(s.website || '')) ? new URL(s.website) : null;
+      const hostC = pc.hostname.toLowerCase().replace(/^www\./, '');
+      const hostW = pw ? pw.hostname.toLowerCase().replace(/^www\./, '') : '';
+      const pathC = pc.pathname.replace(/\/+$/, '').toLowerCase();
+      if (hostC && hostW && hostC !== hostW && /career|job|hiring|join|talent/i.test(cand)) return true;
+      if (pathC && !['', '/index.html', '/home'].includes(pathC) && CAREERS_PATH_RX.test(pathC)) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function hasVerifiedHiringEmail(s) {
+    const c = window.CONTACTS_MAP?.[s.id];
+    const e = window.VERIFIED_EMAIL_MAP?.[s.id];
+    const raw = `${c?.companyEmail || ''} ${s.applyEmail || ''} ${e?.email || ''} ${s.careers || ''} ${s.hiringChannel || ''}`;
+    const m = raw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+    const em = c?.companyEmail || s.applyEmail || e?.email || (m ? m[0] : '');
+    if (!em) return false;
+    const localPart = (em.split('@')[0] || '').toLowerCase();
+    if (GENERIC_EMAIL_LOCAL_RX.test(localPart)) return false;
+    const kind = String(c?.companyEmailKind || s.applyEmailKind || e?.kind || '');
+    return HIRING_EMAIL_LOCAL_RX.test(`${kind} ${localPart}`);
+  }
+
+  function getEarlyStageReason(s) {
+    if (!s) return null;
+    if ((s.entityType || 'startup') !== 'startup') return null;
+    const stage = String(s.stage || '');
+    if (!EARLY_STAGE_RX.test(stage)) return null;
+    const ld = window.LIVE_ROLES_MAP?.[s.id];
+    if (Array.isArray(ld?.roles) && ld.roles.length > 0) return null;
+    if (hasRealCareersPage(s)) return null;
+    if (hasVerifiedHiringEmail(s)) return null;
+    const c = window.CONTACTS_MAP?.[s.id];
+    const e = window.VERIFIED_EMAIL_MAP?.[s.id];
+    const anyEmail = c?.companyEmail || s.applyEmail || e?.email || '';
+    const emailReason = anyEmail ? `general contact email only (${anyEmail})` : 'no hiring email';
+    return `${stage} · no job openings · ${emailReason} · careers link is homepage`;
+  }
+
+  function isEarlyStageNoSignal(s) {
+    return Boolean(getEarlyStageReason(s));
+  }
+
+  function matchesNameOrAlias(s, q) {
+    if (!q) return false;
+    if (String(s.name || '').toLowerCase().includes(q)) return true;
+    return Array.isArray(s.aliases) && s.aliases.some(a => String(a || '').toLowerCase().includes(q));
+  }
+
+  window.getEarlyStageReason = getEarlyStageReason;
+  window.isEarlyStageNoSignal = isEarlyStageNoSignal;
+
   function getFilteredStartups() {
     const q = state.filters.query.trim().toLowerCase();
     return state.startups.filter(s => {
       const sState = s.state || 'Tamil Nadu';
       const sEntity = s.entityType || 'startup';
+      const isSaved = state.savedIds.has(s.id);
+      const isHiddenEarly = !state.filters.showEarlyStage && isEarlyStageNoSignal(s);
+      if (isHiddenEarly && !isSaved && !(q && matchesNameOrAlias(s, q))) return false;
       if (state.filters.entityType !== 'all' && sEntity !== state.filters.entityType) return false;
       if (state.filters.stateName !== 'all' && sState !== state.filters.stateName) return false;
       if (state.filters.city !== 'all' && s.city !== state.filters.city) return false;
@@ -315,7 +387,7 @@
   function hasActiveFilters() {
     const f = state.filters;
     return f.entityType !== 'all' || f.stateName !== 'all' || f.city !== 'all' || f.sector !== 'all' || f.stage !== 'all' ||
-      f.tier !== 'all' || f.profit !== 'all' || f.hiringStatus !== 'all' || f.firmwareOnly || f.hiringVerifiedOnly || f.savedOnly || f.query.trim().length > 0;
+      f.tier !== 'all' || f.profit !== 'all' || f.hiringStatus !== 'all' || f.firmwareOnly || f.hiringVerifiedOnly || f.showEarlyStage || f.savedOnly || f.query.trim().length > 0;
   }
 
   /* ========================================================================
@@ -323,15 +395,33 @@
      ======================================================================== */
   function renderAll() {
     const filtered = getFilteredStartups();
-    const totalS = state.startups.filter(s => (s.entityType || 'startup') === 'startup').length;
-    const totalC = state.startups.length - totalS;
-    els.liveCountLabel.textContent = `${totalS} startups · ${totalC} companies · South India`;
+    const earlyNoSignalTotal = state.startups.filter(isEarlyStageNoSignal).length;
+    const defaultHiddenCount = state.filters.showEarlyStage
+      ? 0
+      : state.startups.filter(s => isEarlyStageNoSignal(s) && !state.savedIds.has(s.id)).length;
+    const visibleCatalog = state.filters.showEarlyStage
+      ? state.startups
+      : state.startups.filter(s => !isEarlyStageNoSignal(s) || state.savedIds.has(s.id));
+    const totalS = visibleCatalog.filter(s => (s.entityType || 'startup') === 'startup').length;
+    const totalC = visibleCatalog.length - totalS;
+    els.liveCountLabel.textContent = defaultHiddenCount > 0
+      ? `${totalS} startups · ${totalC} companies · ${defaultHiddenCount} early-stage hidden`
+      : `${totalS} startups · ${totalC} companies · South India`;
+    if (els.earlyStageToggle) {
+      els.earlyStageToggle.textContent = state.filters.showEarlyStage
+        ? `Showing early-stage startups (${earlyNoSignalTotal}) · Hide`
+        : `Show early-stage startups (${earlyNoSignalTotal})`;
+      els.earlyStageToggle.classList.toggle('active', state.filters.showEarlyStage);
+      els.earlyStageToggle.setAttribute('aria-pressed', String(state.filters.showEarlyStage));
+    }
     const activeNoun = state.filters.entityType === 'startup'
       ? (filtered.length === 1 ? 'startup' : 'startups')
       : state.filters.entityType === 'company'
         ? (filtered.length === 1 ? 'company' : 'companies')
         : (filtered.length === 1 ? 'entry' : 'deep-tech');
-    els.resultCountLabel.textContent = `${filtered.length} ${activeNoun}`;
+    els.resultCountLabel.textContent = (!state.filters.showEarlyStage && !state.filters.query.trim() && defaultHiddenCount > 0)
+      ? `${filtered.length} ${activeNoun} · ${defaultHiddenCount} hidden`
+      : `${filtered.length} ${activeNoun}`;
     els.clearFiltersBtn.classList.toggle('hidden', !hasActiveFilters());
     if (els.clearSectorBtn) els.clearSectorBtn.classList.toggle('hidden', state.filters.sector === 'all');
     if (els.clearAllFiltersBtn) els.clearAllFiltersBtn.classList.toggle('hidden', !hasActiveFilters());
@@ -359,10 +449,17 @@
     }
   }
 
+  function getDefaultVisiblePool() {
+    return state.filters.showEarlyStage
+      ? state.startups
+      : state.startups.filter(s => !isEarlyStageNoSignal(s) || state.savedIds.has(s.id));
+  }
+
   function renderEntityToggle() {
     const el = document.getElementById('entitySeg');
     if (!el) return;
-    const scoped = state.startups.filter(s => {
+    const pool = getDefaultVisiblePool();
+    const scoped = pool.filter(s => {
       const st = s.state || 'Tamil Nadu';
       if (state.filters.stateName !== 'all' && st !== state.filters.stateName) return false;
       return true;
@@ -379,9 +476,10 @@
 
   function renderStatePills() {
     if (!els.statePills) return;
+    const pool = getDefaultVisiblePool();
     const entScoped = state.filters.entityType === 'all'
-      ? state.startups
-      : state.startups.filter(s => (s.entityType || 'startup') === state.filters.entityType);
+      ? pool
+      : pool.filter(s => (s.entityType || 'startup') === state.filters.entityType);
     const counts = {};
     entScoped.forEach(s => {
       const st = s.state || 'Tamil Nadu';
@@ -1892,9 +1990,15 @@
       els.hiringToggle.classList.toggle('active', state.filters.hiringVerifiedOnly);
       renderAll();
     });
+    if (els.earlyStageToggle) {
+      els.earlyStageToggle.addEventListener('click', () => {
+        state.filters.showEarlyStage = !state.filters.showEarlyStage;
+        renderAll();
+      });
+    }
 
     els.clearFiltersBtn.addEventListener('click', () => {
-      state.filters = { stateName: 'all', city: 'all', entityType: 'all', sector: 'all', stage: 'all', tier: 'all', profit: 'all', hiringStatus: 'all', firmwareOnly: false, hiringVerifiedOnly: false, savedOnly: false, query: '' };
+      state.filters = { stateName: 'all', city: 'all', entityType: 'all', sector: 'all', stage: 'all', tier: 'all', profit: 'all', hiringStatus: 'all', firmwareOnly: false, hiringVerifiedOnly: false, showEarlyStage: false, savedOnly: false, query: '' };
       els.searchInput.value = '';
       els.stageFilter.value = 'all';
       els.tierFilter.value = 'all';
@@ -1902,6 +2006,7 @@
       if (els.hiringStatusFilter) els.hiringStatusFilter.value = 'all';
       if (els.firmwareToggle) els.firmwareToggle.classList.remove('active');
       els.hiringToggle.classList.remove('active');
+      if (els.earlyStageToggle) els.earlyStageToggle.classList.remove('active');
       map?.flyTo([13.05, 78.55], 6, { duration: 0.8 });
       renderAll();
     });

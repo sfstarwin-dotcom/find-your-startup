@@ -391,6 +391,24 @@
 .acct-confirm-btns { display: flex; gap: 8px; align-items: center; }
 .al-privacy-note a, .auth-foot-note a { color: #1d4ed8; font-weight: 600; text-decoration: none; }
 .al-privacy-note a:hover, .auth-foot-note a:hover { text-decoration: underline; }
+.early-stage-toggle {
+  border-style: dashed;
+  font-weight: 700;
+}
+.early-stage-toggle.active {
+  border-style: solid;
+}
+.es-group-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9.8px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px dashed #94a3b8;
+}
 @media (max-width: 768px) {
   .map-footer-links { right: 54px; bottom: 8px; }
 }

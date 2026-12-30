@@ -1,6 +1,6 @@
 # Find Your Startup — South India Deep-Tech Map
 
-An interactive Esri satellite-map directory of **355 pure deep-tech organizations** across South India (**242 startups + 113 companies**), spanning metros as well as **Tier-2 & Tier-3 innovation hubs** in Tamil Nadu, Karnataka, Telangana, Kerala, and Andhra Pradesh.
+An interactive Esri satellite-map directory of **337 pure deep-tech organizations** across South India (**224 startups + 113 companies**), spanning metros as well as **Tier-2 & Tier-3 innovation hubs** in Tamil Nadu, Karnataka, Telangana, Kerala, and Andhra Pradesh.
 
 **Live site:** https://find-your-startup.vercel.app
 
@@ -8,18 +8,18 @@ An interactive Esri satellite-map directory of **355 pure deep-tech organization
 
 | State | Startups | Companies | Total |
 | :--- | ---: | ---: | ---: |
-| Tamil Nadu | 91 | 29 | **120** |
-| Karnataka | 88 | 34 | **122** |
-| Telangana | 28 | 32 | **60** |
+| Tamil Nadu | 82 | 29 | **111** |
+| Karnataka | 84 | 34 | **118** |
+| Telangana | 27 | 32 | **59** |
 | Kerala | 20 | 10 | **30** |
-| Andhra Pradesh | 15 | 8 | **23** |
-| **Total** | **242** | **113** | **355** |
+| Andhra Pradesh | 11 | 8 | **19** |
+| **Total** | **224** | **113** | **337** |
 
 Includes Tier-2 & Tier-3 hubs such as Coimbatore, Pollachi, Thanjavur, Hosur, Madurai, Trichy, Salem, Erode, Ranipet, Vellore, Karur, Tenkasi, Kanyakumari, Mysuru, Belagavi, Hubballi, Mangaluru, Kozhikode, Visakhapatnam, Vijayawada, Tirupati, Sriharikota, and Bhimavaram.
 
 ## Key Features
 - **Satellite Map (`Leaflet` + Esri Imagery):** Bubbles scaled and colored by funding stage, grouped cleanly by state & city.
-- **2-Segment Pure Deep-Tech Toggle:** Filter between `Startups (242)` and `Companies (113)` (publicly listed NSE/BSE, PSUs, ISRO space centres, acquired/corporate subsidiaries, and established embedded/semiconductor/aerospace R&D firms including embedUR Systems, e-con Systems, Jasmin Infotech, MBit Wireless, Mistral Solutions, Tata Elxsi, Sasken, iWave, Mirafra, Ignitarium, Medha Servo Drives, Kernex, Cyient, Efftronics Systems, Pricol, Salzer, Avalon, VVDN).
+- **2-Segment Pure Deep-Tech Toggle:** Filter between `Startups (224)` and `Companies (113)` (publicly listed NSE/BSE, PSUs, ISRO space centres, acquired/corporate subsidiaries, and established embedded/semiconductor/aerospace R&D firms including embedUR Systems, e-con Systems, Jasmin Infotech, MBit Wireless, Mistral Solutions, Tata Elxsi, Sasken, iWave, Mirafra, Ignitarium, Medha Servo Drives, Kernex, Cyient, Efftronics Systems, Pricol, Salzer, Avalon, VVDN).
 - **Verified Founding Years (`Est. YYYY`):** 209 publicly verified founding/incorporation years displayed across startup drawers, directory cards, and the Hiring Hub (zero fabricated years).
 - **Government Funding & PSU Tracking:** Verified government grant/scheme badges (`StartupTN`, `TANSEED`, `TN Space Tech Fund`, `iDEX`, `IN-SPACe / Antariksh VC`, `NQM`, `MeitY DLI / C2S`, `BIRAC`, `TDB`, `SIDBI`, `NIDHI`, `SISFS`, `KITVEN`, `KSUM`, plus central/state PSUs) with detailed agency cards and a sidebar filter toggle.
 - **Direct Apply:** Every entry links directly to its official Careers Page (or official website fallback) plus direct `mailto:` links to verified HR/hiring emails where publicly published (zero guessed emails).
