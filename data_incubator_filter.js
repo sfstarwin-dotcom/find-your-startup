@@ -1,18 +1,15 @@
 /* ==========================================================================
-   Incubator-Stage Startup Removal Filter (-18)
-   Removes strictly incubator-stage entries (Pre-Seed / Bootstrapped with
-   incubation-only status and no VC round or standalone grant scheme).
-   Total dataset after removal: 355 - 18 = 337 (224 startups + 113 companies).
-   Kept intentionally (12 incubator-affiliated entries that hold Seed rounds
-   or standalone state/central grant funding):
-   - Grant-backed Pre-Seed (3): tn4_vyoma (TANSEED), tn4_taara (NM-ICPS),
-     kl4_xboson (KSUM).
-   - Seed-stage (9): tn4_medisimvr, w4_tn_quarkitech, w4_tn_kapindra,
-     w4_ts_logyai, w5_tn_welkinrim, w5_tn_augurai, w5_kl_nawe,
-     w7_tn_crobot, w7_tn_robonetics.
+   Incubator Startup Classifier & Tags (Restores all 18 previously removed)
+   - All 355 pure deep-tech organizations stay in the dataset (242 startups +
+     113 companies).
+   - Tags:
+     * INCUBATOR_ONLY_IDS (18): Pre-Seed / Bootstrapped entries marked as
+       incubation-only (no VC round or standalone grant scheme).
+     * INCUBATOR_AFFILIATED_IDS (12): Incubator-affiliated entries that also
+       hold a Seed round or standalone state/central grant program.
    ========================================================================== */
 (function () {
-  const REMOVED_IDS = new Set([
+  const INCUBATOR_ONLY_IDS = new Set([
     'vayujal',           // VayuJal Technologies — Grant / Early Incubated
     'scrapify',          // Scrapify Ecotech — Pre-Seed / Incubated Grant
     'imrobonix',         // Imrobonix — Early Stage / Incubated
@@ -33,21 +30,37 @@
     'w7_tn_3dsirpi',     // 3D Sirpi Printing Solutions — SASTRA FIRST TBI Incubated
   ]);
 
-  window.REMOVED_INCUBATOR_IDS = [...REMOVED_IDS];
+  const INCUBATOR_AFFILIATED_IDS = new Set([
+    'tn4_vyoma',         // TANSEED & IITM Pravartak
+    'tn4_taara',         // NM-ICPS & IITM Pravartak
+    'kl4_xboson',        // KSUM & Maker Village
+    'tn4_medisimvr',     // Seed (The Chennai Angels & HTIC)
+    'w4_tn_quarkitech',  // Seed / IITM Incubated
+    'w4_tn_kapindra',    // Seed / IITM Incubated
+    'w4_ts_logyai',      // Seed / CIE IIITH Incubated
+    'w5_tn_welkinrim',   // Seed / Forge Backed
+    'w5_tn_augurai',     // Seed / SASTRA TBI & Forge
+    'w5_kl_nawe',        // Seed / KSUM & NITC TBI
+    'w7_tn_crobot',      // Seed / SASTRA TBI Incubated
+    'w7_tn_robonetics',  // Seed / SASTRA TBI Incubated
+  ]);
+
+  window.INCUBATOR_ONLY_IDS = INCUBATOR_ONLY_IDS;
+  window.INCUBATOR_AFFILIATED_IDS = INCUBATOR_AFFILIATED_IDS;
+
+  window.getIncubatorStatus = function (s) {
+    if (!s) return 'none';
+    if (INCUBATOR_ONLY_IDS.has(s.id)) return 'only';
+    if (INCUBATOR_AFFILIATED_IDS.has(s.id)) return 'affiliated';
+    return 'none';
+  };
 
   if (Array.isArray(window.TN_INITIAL_STARTUPS)) {
-    window.TN_INITIAL_STARTUPS = window.TN_INITIAL_STARTUPS.filter((s) => s && !REMOVED_IDS.has(s.id));
+    window.TN_INITIAL_STARTUPS.forEach((s) => {
+      const st = window.getIncubatorStatus(s);
+      s.incubatorStatus = st;
+      s.isIncubatorOnly = st === 'only';
+      s.isIncubator = st !== 'none';
+    });
   }
-
-  [
-    window.GOVT_FUNDING_MAP,
-    window.VERIFIED_EMAIL_MAP,
-    window.CONTACTS_MAP,
-    window.INVESTORS_MAP,
-    window.FOUNDED_YEARS_MAP,
-    window.LIVE_ROLES_MAP,
-  ].forEach((m) => {
-    if (!m || typeof m !== 'object') return;
-    REMOVED_IDS.forEach((id) => { delete m[id]; });
-  });
 })();

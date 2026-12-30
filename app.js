@@ -41,6 +41,7 @@
       tier: 'all',
       profit: 'all',
       hiringStatus: 'all',
+      incubator: 'all', // 'all' | 'exclude' | 'only' | 'any'
       firmwareOnly: false,
       hiringVerifiedOnly: false,
       showEarlyStage: false,
@@ -84,7 +85,7 @@
   function cacheElements() {
     const ids = [
       'app', 'map', 'searchInput', 'liveCountLabel', 'statePills', 'cityPills', 'sectorPills',
-      'clearFiltersBtn', 'clearSectorBtn', 'clearAllFiltersBtn', 'stageFilter', 'tierFilter', 'profitFilter', 'hiringStatusFilter', 'firmwareToggle', 'hiringToggle', 'earlyStageToggle',
+      'clearFiltersBtn', 'clearSectorBtn', 'clearAllFiltersBtn', 'stageFilter', 'tierFilter', 'profitFilter', 'incubatorFilter', 'hiringStatusFilter', 'firmwareToggle', 'hiringToggle', 'earlyStageToggle',
       'surpriseBtn', 'jobsBtn', 'projectsBtn', 'insightsBtn', 'alertsBtn', 'savedFilterBtn', 'savedCountText',
       'jobsBackdrop', 'closeJobsBtn',
       'projectsBackdrop', 'closeProjectsBtn',
@@ -138,8 +139,13 @@
   function updateSavedUi() {
     els.savedCountText.textContent = String(state.savedIds.size);
     els.savedFilterBtn.classList.toggle('active', state.filters.savedOnly);
-    const isSelSaved = state.selectedId && state.savedIds.has(state.selectedId);
-    els.drawerSaveBtn.classList.toggle('is-starred', Boolean(isSelSaved));
+    const isSelSaved = Boolean(state.selectedId && state.savedIds.has(state.selectedId));
+    els.drawerSaveBtn.classList.toggle('is-starred', isSelSaved);
+    els.drawerSaveBtn.setAttribute('aria-pressed', String(isSelSaved));
+    els.drawerSaveBtn.setAttribute('aria-label', isSelSaved ? 'Remove from shortlist' : 'Save startup');
+    els.drawerSaveBtn.setAttribute('title', isSelSaved ? 'Remove from shortlist (S)' : 'Save to shortlist (S)');
+    const lbl = document.getElementById('drawerSaveLabel');
+    if (lbl) lbl.textContent = isSelSaved ? 'Remove from shortlist' : 'Save';
   }
 
   function handleDeepLink() {
@@ -337,8 +343,14 @@
       const sState = s.state || 'Tamil Nadu';
       const sEntity = s.entityType || 'startup';
       const isSaved = state.savedIds.has(s.id);
-      const isHiddenEarly = !state.filters.showEarlyStage && isEarlyStageNoSignal(s);
+      const isHiddenEarly = !state.filters.showEarlyStage && state.filters.incubator === 'all' && isEarlyStageNoSignal(s);
       if (isHiddenEarly && !isSaved && !(q && matchesNameOrAlias(s, q))) return false;
+      if (state.filters.incubator !== 'all') {
+        const inc = window.getIncubatorStatus ? window.getIncubatorStatus(s) : 'none';
+        if (state.filters.incubator === 'exclude' && inc === 'only') return false;
+        if (state.filters.incubator === 'only' && inc !== 'only') return false;
+        if (state.filters.incubator === 'any' && inc === 'none') return false;
+      }
       if (state.filters.entityType !== 'all' && sEntity !== state.filters.entityType) return false;
       if (state.filters.stateName !== 'all' && sState !== state.filters.stateName) return false;
       if (state.filters.city !== 'all' && s.city !== state.filters.city) return false;
@@ -387,7 +399,7 @@
   function hasActiveFilters() {
     const f = state.filters;
     return f.entityType !== 'all' || f.stateName !== 'all' || f.city !== 'all' || f.sector !== 'all' || f.stage !== 'all' ||
-      f.tier !== 'all' || f.profit !== 'all' || f.hiringStatus !== 'all' || f.firmwareOnly || f.hiringVerifiedOnly || f.showEarlyStage || f.savedOnly || f.query.trim().length > 0;
+      f.tier !== 'all' || f.profit !== 'all' || f.incubator !== 'all' || f.hiringStatus !== 'all' || f.firmwareOnly || f.hiringVerifiedOnly || f.showEarlyStage || f.savedOnly || f.query.trim().length > 0;
   }
 
   /* ========================================================================
@@ -419,12 +431,13 @@
       : state.filters.entityType === 'company'
         ? (filtered.length === 1 ? 'company' : 'companies')
         : (filtered.length === 1 ? 'entry' : 'deep-tech');
-    els.resultCountLabel.textContent = (!state.filters.showEarlyStage && !state.filters.query.trim() && defaultHiddenCount > 0)
+    els.resultCountLabel.textContent = (!state.filters.showEarlyStage && state.filters.incubator === 'all' && !state.filters.query.trim() && defaultHiddenCount > 0)
       ? `${filtered.length} ${activeNoun} · ${defaultHiddenCount} hidden`
       : `${filtered.length} ${activeNoun}`;
     els.clearFiltersBtn.classList.toggle('hidden', !hasActiveFilters());
     if (els.clearSectorBtn) els.clearSectorBtn.classList.toggle('hidden', state.filters.sector === 'all');
     if (els.clearAllFiltersBtn) els.clearAllFiltersBtn.classList.toggle('hidden', !hasActiveFilters());
+    if (els.incubatorFilter) els.incubatorFilter.value = state.filters.incubator;
     if (els.hiringStatusFilter) els.hiringStatusFilter.value = state.filters.hiringStatus;
     if (els.profitFilter) els.profitFilter.value = state.filters.profit;
     if (els.firmwareToggle) {
@@ -594,7 +607,7 @@
               <span class="stage-pill" style="background:${stStyle.soft};color:${stStyle.text};border:1px solid ${stStyle.color}33">${escapeHtml(stStyle.short)}</span>
             </div>
             <div class="list-meta">${escapeHtml(s.area || s.city)}</div>
-            <div class="list-funding"><span class="list-entity-tag ${(s.entityType || 'startup')}">${(s.entityType || 'startup') === 'company' ? 'Company' : 'Startup'}</span> · ${escapeHtml(s.fundingTotal || s.stage)}${window.isFirmwareOrg?.(s) ? `<span class="list-fw-tag">FW</span>` : ''}${(() => { const p = window.PROFITABILITY_MAP?.[s.id]; return p && window.formatPatCr ? `<span class="list-pat-tag ${p.patCr < 0 ? 'loss' : ''}">${p.fy} ${escapeHtml(window.formatPatCr(p.patCr))}</span>` : ''; })()}</div>
+            <div class="list-funding"><span class="list-entity-tag ${(s.entityType || 'startup')}">${(s.entityType || 'startup') === 'company' ? 'Company' : 'Startup'}</span> · ${escapeHtml(s.fundingTotal || s.stage)}${window.isFirmwareOrg?.(s) ? `<span class="list-fw-tag">FW</span>` : ''}${window.getIncubatorStatus?.(s) === 'only' ? `<span class="list-inc-tag">Incubator</span>` : window.getIncubatorStatus?.(s) === 'affiliated' ? `<span class="list-inc-tag aff">Inc.</span>` : ''}${(() => { const p = window.PROFITABILITY_MAP?.[s.id]; return p && window.formatPatCr ? `<span class="list-pat-tag ${p.patCr < 0 ? 'loss' : ''}">${p.fy} ${escapeHtml(window.formatPatCr(p.patCr))}</span>` : ''; })()}</div>
           </div>
           <button type="button" class="list-star ${isStar ? 'active' : ''}" data-star-id="${s.id}" title="${isStar ? 'Remove from saved' : 'Save to shortlist'}" aria-label="Toggle bookmark">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -1973,6 +1986,9 @@
     if (els.profitFilter) {
       els.profitFilter.addEventListener('change', (e) => { state.filters.profit = e.target.value; renderAll(); });
     }
+    if (els.incubatorFilter) {
+      els.incubatorFilter.addEventListener('change', (e) => { state.filters.incubator = e.target.value; renderAll(); });
+    }
     if (els.hiringStatusFilter) {
       els.hiringStatusFilter.addEventListener('change', (e) => { state.filters.hiringStatus = e.target.value; renderAll(); });
     }
@@ -1998,11 +2014,12 @@
     }
 
     els.clearFiltersBtn.addEventListener('click', () => {
-      state.filters = { stateName: 'all', city: 'all', entityType: 'all', sector: 'all', stage: 'all', tier: 'all', profit: 'all', hiringStatus: 'all', firmwareOnly: false, hiringVerifiedOnly: false, showEarlyStage: false, savedOnly: false, query: '' };
+      state.filters = { stateName: 'all', city: 'all', entityType: 'all', sector: 'all', stage: 'all', tier: 'all', profit: 'all', incubator: 'all', hiringStatus: 'all', firmwareOnly: false, hiringVerifiedOnly: false, showEarlyStage: false, savedOnly: false, query: '' };
       els.searchInput.value = '';
       els.stageFilter.value = 'all';
       els.tierFilter.value = 'all';
       if (els.profitFilter) els.profitFilter.value = 'all';
+      if (els.incubatorFilter) els.incubatorFilter.value = 'all';
       if (els.hiringStatusFilter) els.hiringStatusFilter.value = 'all';
       if (els.firmwareToggle) els.firmwareToggle.classList.remove('active');
       els.hiringToggle.classList.remove('active');

@@ -8,9 +8,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Find Your Startup — Verified South India Deep-Tech Map</title>
-  <meta name="description" content="Explore 224 verified deep-tech startups and 113 deep-tech companies across Tamil Nadu, Karnataka, Telangana, Kerala, and Andhra Pradesh — including Tier-2 & Tier-3 hubs — on an interactive satellite map." />
+  <meta name="description" content="Explore 242 verified deep-tech startups and 113 deep-tech companies across Tamil Nadu, Karnataka, Telangana, Kerala, and Andhra Pradesh — including Tier-2 & Tier-3 hubs — on an interactive satellite map." />
   <meta property="og:title" content="Find Your Startup — Verified South India Deep-Tech Map" />
-  <meta property="og:description" content="Interactive satellite map of 224 deep-tech startups + 113 deep-tech companies across metros and Tier-2/3 cities (TN, KA, TS, KL, AP) with direct Careers Page links and published contact emails." />
+  <meta property="og:description" content="Interactive satellite map of 242 deep-tech startups + 113 deep-tech companies across metros and Tier-2/3 cities (TN, KA, TS, KL, AP) with direct Careers Page links and published contact emails." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="author" content="Heisenberg (Starwin)" />
@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="projects_v2.css?v=20261229h" />
   <link rel="stylesheet" href="hiring_hub.css?v=20261229e" />
   <link rel="stylesheet" href="entity_segments.css?v=20261229d" />
-  <link rel="stylesheet" href="cleanup_ui.css?v=20261230i" />
+  <link rel="stylesheet" href="cleanup_ui.css?v=20261230l" />
   <link rel="stylesheet" href="govt_ui.css?v=20261229j" />
 </head>
 <body>
@@ -45,7 +45,7 @@
           </div>
           <div class="brand-text">
             <span class="brand-title">Find Your Startup</span>
-            <span class="brand-sub"><span class="live-dot"></span><span id="liveCountLabel">224 startups · 113 companies · South India</span></span>
+            <span class="brand-sub"><span class="live-dot"></span><span id="liveCountLabel">242 startups · 113 companies · South India</span></span>
           </div>
         </div>
       </div>
@@ -103,8 +103,8 @@
           <span class="section-label">Deep-Tech Segment</span>
         </div>
         <div id="entitySeg" class="entity-seg" role="tablist" aria-label="Filter by Startups or Companies">
-          <button type="button" class="entity-seg-btn active" data-entity="all">All <span class="es-cnt">337</span></button>
-          <button type="button" class="entity-seg-btn" data-entity="startup">Startups <span class="es-cnt">224</span></button>
+          <button type="button" class="entity-seg-btn active" data-entity="all">All <span class="es-cnt">355</span></button>
+          <button type="button" class="entity-seg-btn" data-entity="startup">Startups <span class="es-cnt">242</span></button>
           <button type="button" class="entity-seg-btn" data-entity="company">Companies <span class="es-cnt">113</span></button>
         </div>
       </div>
@@ -167,6 +167,12 @@
             Firmware / Embedded
           </button>
         </div>
+        <select id="incubatorFilter" class="mini-select" aria-label="Filter by incubator status" style="width:100%">
+          <option value="all">Incubator: All (355)</option>
+          <option value="exclude">Exclude incubator-only (337)</option>
+          <option value="only">Incubator-only (18)</option>
+          <option value="any">All incubator-affiliated (30)</option>
+        </select>
         <select id="hiringStatusFilter" class="mini-select" aria-label="Filter by hiring status" style="width:100%">
           <option value="all">Hiring status: All</option>
           <option value="synced">Live-Synced ATS Boards</option>
@@ -183,7 +189,7 @@
       </div>
 
       <div class="sidebar-list-header">
-        <span id="resultCountLabel">337 deep-tech</span>
+        <span id="resultCountLabel">355 deep-tech</span>
         <div class="list-head-links">
           <button type="button" id="clearAllFiltersBtn" class="clear-all-pill hidden">Clear all</button>
           <button type="button" id="exportCsvBtn" class="text-link" title="Download current view or shortlist as CSV">Export CSV</button>
@@ -236,8 +242,9 @@
       <div class="drawer-head">
         <div id="drawerBadgeRow" class="drawer-badges"></div>
         <div class="drawer-head-actions">
-          <button type="button" id="drawerSaveBtn" class="icon-btn" title="Save to shortlist (S)" aria-label="Save startup">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <button type="button" id="drawerSaveBtn" class="icon-btn drawer-save-pill" title="Save to shortlist (S)" aria-label="Save startup" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span id="drawerSaveLabel" class="save-btn-lbl">Save</span>
           </button>
           <button type="button" id="drawerShareBtn" class="icon-btn" title="Copy shareable link to this startup" aria-label="Share startup link">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
@@ -557,7 +564,7 @@
         </div>
         <div>
           <h1 id="authHeading" class="auth-brand-title">Find Your Startup</h1>
-          <div class="auth-brand-sub">224 startups · 113 companies · Hiring Hub</div>
+          <div class="auth-brand-sub">242 startups · 113 companies · Hiring Hub</div>
         </div>
       </div>
 
@@ -673,9 +680,9 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="data.js?v=20261230c"></script>
-  <script src="data_south.js?v=20261230c"></script>
+  <script src="data_south.js?v=20261230l"></script>
   <script src="data_tech.js?v=20261230c"></script>
-  <script src="data_south_more.js?v=20261230c"></script>
+  <script src="data_south_more.js?v=20261230l"></script>
   <script src="data_investors.js?v=20261230c"></script>
   <script src="data_contacts_audit.js?v=20261230c"></script>
   <script src="data_south_v2.js?v=20261228d"></script>
@@ -693,20 +700,20 @@
   <script src="data_founded_years.js?v=20261229h"></script>
   <script src="data_govt_funding.js?v=20261230c"></script>
   <script src="data_physical_ai_wave8.js?v=20261230f"></script>
-  <script src="data_incubator_filter.js?v=20261230j"></script>
+  <script src="data_incubator_filter.js?v=20261230k"></script>
   <script src="data_profitability.js?v=20261230d"></script>
   <script src="data_projects.js?v=20261228e"></script>
   <script src="data_fundamentals.js?v=20261229h"></script>
   <script src="data_projects_v2.js?v=20261229h"></script>
   <script src="data_projects_v3.js?v=20261229h"></script>
   <script src="projects_ui.js?v=20261229h"></script>
-  <script src="jobs_ui.js?v=20261230g"></script>
+  <script src="jobs_ui.js?v=20261230l"></script>
   <script src="resume_apply.js?v=20261228d"></script>
   <script src="auth_ui.js?v=20261230e"></script>
-  <script src="app.js?v=20261230i"></script>
+  <script src="app.js?v=20261230l"></script>
   <script src="space_count.js?v=20261229i"></script>
   <script src="feedback_ui.js?v=20261229b"></script>
-  <script src="cleanup_ui.js?v=20261230i"></script>
+  <script src="cleanup_ui.js?v=20261230l"></script>
   <script src="digest_ui.js?v=20261230g"></script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };

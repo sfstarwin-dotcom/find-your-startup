@@ -93,6 +93,22 @@
   }
   window.getDataConfidence = getDataConfidence;
 
+  function isRealCareersUrl(url, website) {
+    const cand = String(url || '').trim();
+    if (!/^https?:\/\//i.test(cand)) return false;
+    if (/zohorecruit|keka\.com|workable\.com|ashbyhq\.com|freshteam\.com|mynexthire|kula\.ai|lever\.co|greenhouse\.io|instahyre\.com|wellfound\.com|smartrecruiters|bamboohr|darwinbox|linkedin\.com\/company\/.*\/jobs/i.test(cand)) return true;
+    try {
+      const pc = new URL(cand);
+      const pw = /^https?:\/\//i.test(String(website || '')) ? new URL(website) : null;
+      const hostC = pc.hostname.toLowerCase().replace(/^www\./, '');
+      const hostW = pw ? pw.hostname.toLowerCase().replace(/^www\./, '') : '';
+      const pathC = pc.pathname.replace(/\/+$/, '').toLowerCase();
+      if (hostC && hostW && hostC !== hostW && /career|job|hiring|join|talent/i.test(cand)) return true;
+      if (pathC && !['', '/index.html', '/home'].includes(pathC) && /career|job|hiring|join|work-with-us|opening|talent|people|position/i.test(pathC)) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function resolveContact(s) {
     const contactRec = window.CONTACTS_MAP?.[s.id];
     const emailRec = window.VERIFIED_EMAIL_MAP?.[s.id];
@@ -104,25 +120,29 @@
       safeHttp(s.careers);
     const websiteFallback = safeHttp(s.website);
     const careerUrl = careerCandidate || websiteFallback;
-    const isCareerPage = !!careerCandidate;
+    const isCareerPage = isRealCareersUrl(careerCandidate, websiteFallback);
 
     const raw = `${contactRec?.companyEmail || ''} ${s.applyEmail || ''} ${emailRec?.email || ''} ${s.careers || ''} ${s.hiringChannel || ''}`;
     const emailMatch = raw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
     const hiringEmail = contactRec?.companyEmail || s.applyEmail || emailRec?.email || (emailMatch ? emailMatch[0] : '');
     const rawKind = contactRec?.companyEmailKind || s.applyEmailKind || emailRec?.kind || (hiringEmail ? 'Official Contact' : '');
     const localPart = (hiringEmail.split('@')[0] || '').toLowerCase();
-    const isSalesOrSupport = /^(sales|support|marketing|enquiries|enquiry|info|hello|contact|admin|business|care|team|communications?)$/.test(localPart);
+    const isSales = /^(sales|marketing|business)$/.test(localPart) || /sales/i.test(rawKind);
+    const isSalesOrSupport = /^(sales|support|marketing|enquiries|enquiry|info|hello|contact|contacts|admin|business|care|team|communications?|echo)$/.test(localPart);
     const isDedicated = !isSalesOrSupport && /career|hr|job|talent|join|people|hiring|recruit|resume|humancapital/i.test(
       `${rawKind} ${localPart}`
     );
-    const emailKind = isDedicated ? (rawKind || 'Careers / HR') : (localPart === 'sales' ? 'Official Contact (Sales)' : rawKind);
+    const emailKind = isDedicated
+      ? (rawKind || 'Careers / HR')
+      : (isSales ? 'Sales Contact (Not HR)' : 'General Contact (Not HR)');
+    const isConfirmedHiring = isDedicated || isCareerPage;
 
     const ceoName = s.ceo || contactRec?.ceo || '';
     const ceoEmail = s.ceoEmail || contactRec?.ceoEmail || '';
     const lastChecked = s.lastChecked || contactRec?.lastChecked || emailRec?.lastChecked || '';
     const emailSourceUrl = safeHttp(emailRec?.source);
     const fundingSourceUrl = safeHttp(s.fundingDetails?.sourceUrl);
-    return { careerUrl, isCareerPage, hiringEmail, emailKind, isDedicated, ceoName, ceoEmail, lastChecked, emailSourceUrl, fundingSourceUrl, websiteFallback };
+    return { careerUrl, isCareerPage, isConfirmedHiring, isSales, hiringEmail, emailKind, isDedicated, ceoName, ceoEmail, lastChecked, emailSourceUrl, fundingSourceUrl, websiteFallback };
   }
 
   function toggleCompare(id) {
@@ -263,9 +283,15 @@
     const subject = encodeURIComponent(`Application / Inquiry — ${s.name}`);
     const mailtoHr = c.hiringEmail ? `mailto:${c.hiringEmail}?subject=${subject}` : '';
     const mailtoCeo = c.ceoEmail ? `mailto:${c.ceoEmail}?subject=${subject}` : '';
+    const cardTitle = c.isConfirmedHiring ? 'Direct Apply' : 'Contact & Official Site';
     const careerLabel = c.isCareerPage ? 'Careers Page ↗' : 'Official Website ↗';
-    const emailBtnLabel = c.isDedicated ? 'Email HR ✉' : 'Email Contact ✉';
-    const emailFieldLabel = c.isDedicated ? 'Hiring / HR Email' : (c.emailKind || 'Official Contact Email');
+    const emailBtnLabel = c.isDedicated ? 'Email HR ✉' : (c.isSales ? 'Email Sales ✉' : 'Email Contact ✉');
+    const emailFieldLabel = c.isDedicated ? 'Hiring / HR Email' : c.emailKind;
+    const statusBadge = c.isDedicated
+      ? `<span class="da-badge hr">HR Email Verified</span>`
+      : (c.hiringEmail
+          ? `<span class="da-badge general">${esc(c.isSales ? 'Sales Contact' : 'General Contact')}</span>`
+          : (c.isCareerPage ? `<span class="da-badge hr">Careers Page Listed</span>` : ''));
 
     const card = document.createElement('div');
     card.className = 'da-card';
@@ -301,10 +327,10 @@
 
     card.innerHTML = `
       <div class="da-head">
-        <span class="da-title">Direct Apply</span>
+        <span class="da-title">${esc(cardTitle)}</span>
         <div class="da-head-pills">
           <span class="conf-pill ${conf.cls}" title="${esc(conf.reason)}">${esc(conf.label)}</span>
-          ${c.hiringEmail ? `<span class="da-badge ${c.isDedicated ? 'hr' : ''}">${esc(c.isDedicated ? 'HR Email Verified' : 'Email Listed')}</span>` : ''}
+          ${statusBadge}
         </div>
       </div>
       <div class="da-btn-row ${c.careerUrl && c.hiringEmail ? 'two-col' : ''}">
@@ -319,7 +345,7 @@
           </div>
           <button type="button" class="da-copy-btn" data-da-copy="${esc(c.hiringEmail)}">Copy</button>
         </div>
-      ` : `<p class="da-no-email">No public HR email published — apply directly on the Careers Page above.</p>`}
+      ` : `<p class="da-no-email">${c.isCareerPage ? 'No public HR email published — apply directly on the Careers Page above.' : 'No dedicated HR email or careers page verified — visit Official Website above.'}</p>`}
       <div class="da-verify-row">
         <div class="da-verify-meta">${dateHtml}</div>
         ${uniqueLinks.length ? `<div class="da-src-links">${uniqueLinks.join(' · ')}</div>` : ''}
@@ -413,6 +439,14 @@
           ep.textContent = 'Early-stage, no hiring signal';
           ep.title = esReason;
           badgeRow.appendChild(ep);
+        }
+        badgeRow.querySelectorAll('.inc-pill').forEach((el) => el.remove());
+        const incSt = window.getIncubatorStatus?.(startup);
+        if (incSt === 'only' || incSt === 'affiliated') {
+          const ip = document.createElement('span');
+          ip.className = `inc-pill ${incSt}`;
+          ip.textContent = incSt === 'only' ? 'Incubator-only' : 'Incubator-affiliated';
+          badgeRow.appendChild(ip);
         }
       }
     }

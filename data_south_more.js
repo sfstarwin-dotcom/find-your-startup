@@ -175,7 +175,16 @@ window.SOUTH_MORE_STARTUPS = [
   {
     id: 'ka2_tonbo', name: 'Tonbo Imaging', state: 'Karnataka', city: 'Bengaluru',
     area: 'Koramangala / Indiranagar, Bengaluru', exactLocation: true, sector: 'defence',
-    stage: 'Series C', fundingTotal: 'Series D (Pre-IPO)', tier: 'Tier A', lat: 12.9640, lng: 77.6480,
+    stage: 'Public (Listed)', fundingTotal: 'Public (NSE: TONBO / BSE: 544999) · ₹175 Cr Series D (Apr 2025)',
+    fundingDetails: {
+      round: 'IPO Listed (post-Series D)',
+      amountRaised: '₹175 Cr Series D (Apr 2025); ₹852 Cr IPO (Oct 2026)',
+      currency: 'INR',
+      date: '2026-10-23',
+      note: 'Previously mislabeled Series C. Fortune India confirms ₹175 Cr Series D pre-IPO in April 2025; listed on NSE (TONBO) & BSE (544999) on Oct 23, 2026.',
+      sourceUrl: 'https://www.bseindia.com/stock-share-price/tonbo-imaging-india-ltd/tonbo/544999/',
+    },
+    tier: 'Tier A', lat: 12.9640, lng: 77.6480,
     tagline: 'Electro-optics, thermal imaging & infrared night-vision systems for defence.',
     product: 'Arjun Thermal Sights, EO/IR Gimbals & Missile Seekers',
     newTech: 'High-resolution uncooled/cooled LWIR thermal imaging & real-time target recognition',
@@ -184,7 +193,8 @@ window.SOUTH_MORE_STARTUPS = [
     skills: ['FPGA', 'Verilog', 'LWIR Optics', 'Embedded C++', 'DSP'],
     website: 'https://tonboimaging.com', careers: 'https://tonboimaging.com/careers',
     officialDomain: 'tonboimaging.com', hiringChannel: 'Official portal: tonboimaging.com/careers',
-    hiringVerified: true, source: 'Series D Pre-IPO (Apr 2025) — Florintree, EXIM, Tenacity',
+    hiringVerified: true, lastChecked: '2026-12-30',
+    source: 'BSE (544999) / NSE (TONBO) Oct 2026 IPO & Fortune India (Apr 2025 Series D)',
   },
   {
     id: 'ka2_aereo', name: 'Aereo (Aarav Unmanned)', state: 'Karnataka', city: 'Bengaluru',

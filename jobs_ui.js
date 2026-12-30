@@ -58,9 +58,29 @@
     return { email, kind, isDedicated, ceo, ceoEmail };
   }
 
+  function isRealCareersUrl(url, website) {
+    const cand = String(url || '').trim();
+    if (!/^https?:\/\//i.test(cand)) return false;
+    if (/zohorecruit|keka\.com|workable\.com|ashbyhq\.com|freshteam\.com|mynexthire|kula\.ai|lever\.co|greenhouse\.io|instahyre\.com|wellfound\.com|smartrecruiters|bamboohr|darwinbox|linkedin\.com\/company\/.*\/jobs/i.test(cand)) return true;
+    try {
+      const pc = new URL(cand);
+      const pw = /^https?:\/\//i.test(String(website || '')) ? new URL(website) : null;
+      const hostC = pc.hostname.toLowerCase().replace(/^www\./, '');
+      const hostW = pw ? pw.hostname.toLowerCase().replace(/^www\./, '') : '';
+      const pathC = pc.pathname.replace(/\/+$/, '').toLowerCase();
+      if (hostC && hostW && hostC !== hostW && /career|job|hiring|join|talent/i.test(cand)) return true;
+      if (pathC && !['', '/index.html', '/home'].includes(pathC) && /career|job|hiring|join|work-with-us|opening|talent|people|position/i.test(pathC)) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function getBoardUrl(s, liveData) {
-    const candidate = liveData?.boardUrl || (/^https?:\/\//i.test(String(s.careers || '')) ? s.careers : s.website);
-    return safeUrl(candidate);
+    const raw = liveData?.boardUrl || (/^https?:\/\//i.test(String(s.careers || '')) ? s.careers : '');
+    const candidate = raw || s.website;
+    return {
+      url: safeUrl(candidate),
+      isCareerPage: isRealCareersUrl(raw, s.website),
+    };
   }
 
   function getSnapshotAgeDays() {
@@ -93,7 +113,9 @@
       if (!ld || !Array.isArray(ld.roles) || !ld.roles.length) return;
       startupIdsWithLive.add(s.id);
       const contact = getContact(s);
-      const boardUrl = getBoardUrl(s, ld);
+      const boardInfo = getBoardUrl(s, ld);
+      const boardUrl = boardInfo.url;
+      const isCareerPage = boardInfo.isCareerPage;
       const isSynced = Boolean(ld.liveSynced);
       const updatedLabel = isSynced
         ? formatSyncLabel()
@@ -114,6 +136,7 @@
           exp: r.exp || '',
           dept: r.dept || getSectorMeta(s.sector).short,
           boardUrl: safeUrl(r.url) !== '#' ? safeUrl(r.url) : boardUrl,
+          isCareerPage,
           source: ld.source || 'Official website',
           liveSynced: isSynced,
           potentiallyExpired: !isSynced && isPotentiallyExpired,
@@ -127,7 +150,9 @@
     const companyEntries = startups.map(s => {
       const ld = liveMap[s.id] || null;
       const contact = getContact(s);
-      const boardUrl = getBoardUrl(s, ld);
+      const boardInfo = getBoardUrl(s, ld);
+      const boardUrl = boardInfo.url;
+      const isCareerPage = boardInfo.isCareerPage;
       const fit = resume && window.ResumeApply?.evaluateFit
         ? window.ResumeApply.evaluateFit(resume, s, null)
         : null;
@@ -140,6 +165,7 @@
         location: s.city,
         dept: getSectorMeta(s.sector).short,
         boardUrl,
+        isCareerPage,
         source: ld?.source || (s.officialDomain ? `${s.officialDomain}` : 'Official website'),
         liveSynced: Boolean(ld?.liveSynced),
         liveCount: ld?.roles?.length || 0,
@@ -466,7 +492,7 @@
           ` : `<div class="hh-no-email">No public HR email published — apply via Careers Page</div>`}
         </div>
         <div class="jb-card-actions">
-          ${j.boardUrl !== '#' ? `<a class="hh-btn-career" href="${j.boardUrl}" target="_blank" rel="noopener noreferrer">Careers Page ↗</a>` : ''}
+          ${j.boardUrl !== '#' ? `<a class="hh-btn-career" href="${j.boardUrl}" target="_blank" rel="noopener noreferrer">${j.isCareerPage ? 'Careers Page ↗' : 'Official Website ↗'}</a>` : ''}
           <div class="jb-sub-actions">
             ${mailHref ? `<a class="hh-btn-mailto" href="${esc(mailHref)}">${j.contact.isDedicated ? 'Email HR ✉' : 'Email Contact ✉'}</a>` : ''}
             <button type="button" class="rlc-btn" data-jb-map="${esc(j.startup.id)}">On Map</button>

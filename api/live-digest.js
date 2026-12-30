@@ -184,7 +184,7 @@ function buildEmailHtml(sub, roles, updatedAt, unsubUrl) {
       </p>
       <table style="width:100%;border-collapse:collapse">${rows}</table>
       <p style="margin:18px 0 6px;font-size:12px;color:#64748b">
-        Synced live at ${escHtml(updatedAt)} · Explore all 337 deep-tech startups &amp; companies at
+        Synced live at ${escHtml(updatedAt)} · Explore all 355 deep-tech startups &amp; companies at
         <a href="https://find-your-startup.vercel.app" style="color:#1d4ed8">find-your-startup.vercel.app</a>.
       </p>
       ${unsubUrl ? `<p style="margin:6px 0 0;font-size:11px;color:#64748b">No longer want these alerts? <a href="${escHtml(unsubUrl)}" style="color:#475569;text-decoration:underline">Unsubscribe</a></p>` : ''}
