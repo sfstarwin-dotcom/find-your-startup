@@ -210,8 +210,8 @@ window.LIVE_ROLES_MAP = {
     ],
   },
   ka_newspace: {
-    boardUrl: 'https://newspace.freshteam.com/jobs',
-    source: 'Official · Freshteam',
+    boardUrl: 'https://newspace.co.in',
+    source: 'Official Website (snapshot)',
     roles: [
       { title: 'Aircraft Conceptual Design & Optimization Engineer', location: 'Bengaluru', dept: 'Aero' },
       { title: 'Aerodynamics / Structures Engineer', location: 'Bengaluru', dept: 'Aero / Struct' },
